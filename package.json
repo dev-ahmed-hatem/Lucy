@@ -1,8 +1,8 @@
 {
-  "name": "aho",
+  "name": "lucy",
   "version": "0.0.1",
   "private": true,
-  "description": "Local-first desktop AI coding agent. Forks OpenHands runtime, ships an onboarding wizard, runs Qwen2.5-Coder via Ollama.",
+  "description": "Lucy — a local-first desktop AI coding agent. Forks OpenHands runtime, ships a one-tool onboarding wizard, runs Qwen2.5-Coder via Ollama.",
   "main": "electron/main.js",
   "scripts": {
     "dev:renderer": "npm --prefix renderer run dev",
@@ -19,8 +19,8 @@
     "electron-builder": "^25.0.0"
   },
   "build": {
-    "appId": "ai.aho.desktop",
-    "productName": "AHO",
+    "appId": "ai.lucy.desktop",
+    "productName": "Lucy",
     "files": [
       "electron/**/*",
       "renderer/dist/**/*",

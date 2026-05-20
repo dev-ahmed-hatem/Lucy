@@ -1,4 +1,4 @@
-"""FastAPI entrypoint for the AHO desktop backend.
+"""FastAPI entrypoint for the Lucy desktop backend.
 
 Runs as a sidecar process spawned by Electron. The renderer talks to it over
 http://127.0.0.1:8765 — bind only to localhost so the backend isn't exposed.
@@ -10,12 +10,13 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from .routes.chat import router as chat_router
+from .routes.install import router as install_router
 from .routes.wizard import router as wizard_router
 
 app = FastAPI(
-    title="AHO Backend",
+    title="Lucy Backend",
     version="0.0.1",
-    description="Local backend for the AHO desktop AI coding agent.",
+    description="Local backend for Lucy, the desktop AI coding agent.",
 )
 
 # Dev: Vite serves the renderer on :5173; in packaged builds the renderer is loaded
@@ -29,9 +30,10 @@ app.add_middleware(
 )
 
 app.include_router(wizard_router)
+app.include_router(install_router)
 app.include_router(chat_router)
 
 
 @app.get("/healthz")
 def healthz() -> dict:
-    return {"ok": True, "service": "aho-backend"}
+    return {"ok": True, "service": "lucy-backend"}

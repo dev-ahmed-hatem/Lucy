@@ -17,10 +17,7 @@ export function ChatPlaceholder() {
         method: 'POST',
         body: JSON.stringify({
           provider_id: provider,
-          messages: [
-            { role: 'system', content: 'You are AHO, a coding assistant.' },
-            { role: 'user', content: input },
-          ],
+          messages: [{ role: 'user', content: input }],
         }),
       });
       setOut(r.choices?.[0]?.message?.content ?? JSON.stringify(r, null, 2));

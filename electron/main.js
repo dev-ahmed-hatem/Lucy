@@ -1,4 +1,4 @@
-// Electron main process for AHO.
+// Electron main process for Lucy.
 //
 // Responsibilities:
 //   1. Spawn the Python FastAPI backend as a sidecar on http://127.0.0.1:8765.
@@ -24,7 +24,7 @@ function spawnBackend() {
     ? path.resolve(__dirname, '..', 'backend')
     : path.join(process.resourcesPath, 'backend');
 
-  const pythonCmd = process.env.AHO_PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
+  const pythonCmd = process.env.LUCY_PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
   const args = [
     '-m', 'uvicorn',
     'app.main:app',
@@ -33,7 +33,7 @@ function spawnBackend() {
   ];
   if (isDev) args.push('--reload');
 
-  console.log(`[aho] spawning backend: ${pythonCmd} ${args.join(' ')} (cwd=${cwd})`);
+  console.log(`[lucy] spawning backend: ${pythonCmd} ${args.join(' ')} (cwd=${cwd})`);
   backendProcess = spawn(pythonCmd, args, {
     cwd,
     env: { ...process.env, PYTHONUNBUFFERED: '1' },
@@ -41,7 +41,7 @@ function spawnBackend() {
   });
 
   backendProcess.on('exit', (code, signal) => {
-    console.log(`[aho] backend exited code=${code} signal=${signal}`);
+    console.log(`[lucy] backend exited code=${code} signal=${signal}`);
     backendProcess = null;
     if (mainWindow && !mainWindow.isDestroyed()) {
       mainWindow.webContents.send('backend:exit', { code, signal });
@@ -74,7 +74,7 @@ async function createWindow() {
     height: 900,
     minWidth: 1024,
     minHeight: 640,
-    title: 'AHO',
+    title: 'Lucy',
     backgroundColor: '#0b0f17',
     webPreferences: {
       contextIsolation: true,
@@ -100,7 +100,7 @@ app.whenReady().then(async () => {
   spawnBackend();
   const up = await waitForBackend();
   if (!up) {
-    console.error('[aho] backend did not start within timeout');
+    console.error('[lucy] backend did not start within timeout');
   }
   await createWindow();
 
@@ -115,7 +115,7 @@ app.on('window-all-closed', () => {
 
 app.on('before-quit', () => {
   if (backendProcess && !backendProcess.killed) {
-    console.log('[aho] terminating backend');
+    console.log('[lucy] terminating backend');
     backendProcess.kill();
   }
 });

@@ -12,7 +12,7 @@ export function App() {
   return (
     <div className="min-h-screen flex">
       <aside className="w-60 border-r border-slate-800 p-4">
-        <h1 className="text-lg font-semibold mb-6">AHO</h1>
+        <h1 className="text-lg font-semibold mb-6">Lucy</h1>
         <nav className="flex flex-col gap-1">
           {NAV.map((n) => {
             const active = loc.pathname.startsWith(n.to);

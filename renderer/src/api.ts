@@ -1,11 +1,11 @@
 declare global {
   interface Window {
-    aho?: { backendUrl: string };
+    lucy?: { backendUrl: string };
   }
 }
 
 export const BACKEND_URL =
-  (typeof window !== 'undefined' && window.aho?.backendUrl) || 'http://127.0.0.1:8765';
+  (typeof window !== 'undefined' && window.lucy?.backendUrl) || 'http://127.0.0.1:8765';
 
 export async function api<T>(path: string, init?: RequestInit): Promise<T> {
   const r = await fetch(BACKEND_URL + path, {

@@ -3,7 +3,7 @@
 
 const { contextBridge, ipcRenderer } = require('electron');
 
-contextBridge.exposeInMainWorld('aho', {
+contextBridge.exposeInMainWorld('lucy', {
   backendUrl: 'http://127.0.0.1:8765',
   onBackendExit: (cb) => ipcRenderer.on('backend:exit', (_evt, data) => cb(data)),
 });
