@@ -1,0 +1,45 @@
+{
+  "name": "aho",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Local-first desktop AI coding agent. Forks OpenHands runtime, ships an onboarding wizard, runs Qwen2.5-Coder via Ollama.",
+  "main": "electron/main.js",
+  "scripts": {
+    "dev:renderer": "npm --prefix renderer run dev",
+    "dev:backend": "python -m uvicorn app.main:app --reload --port 8765 --app-dir backend",
+    "dev:electron": "electron .",
+    "dev": "concurrently -k -n backend,renderer,electron -c blue,green,magenta \"npm:dev:backend\" \"npm:dev:renderer\" \"npm:dev:electron\"",
+    "build:renderer": "npm --prefix renderer run build",
+    "build:electron": "electron-builder",
+    "build": "npm run build:renderer && npm run build:electron"
+  },
+  "devDependencies": {
+    "concurrently": "^9.0.0",
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "build": {
+    "appId": "ai.aho.desktop",
+    "productName": "AHO",
+    "files": [
+      "electron/**/*",
+      "renderer/dist/**/*",
+      "backend/**/*",
+      "!backend/.venv/**/*",
+      "!backend/__pycache__/**/*"
+    ],
+    "directories": {
+      "output": "release"
+    },
+    "win": {
+      "target": "nsis"
+    },
+    "mac": {
+      "target": "dmg",
+      "category": "public.app-category.developer-tools"
+    },
+    "linux": {
+      "target": "AppImage"
+    }
+  }
+}
