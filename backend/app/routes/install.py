@@ -23,6 +23,7 @@ from fastapi import APIRouter, HTTPException
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
+from ..wizard import api_keys, github_auth
 from ..wizard.ollama_install import (
     install_ollama,
     is_ollama_installed,
@@ -145,3 +146,73 @@ def install_gh_route() -> dict:
             detail=f"Installer exited {proc.returncode}: {proc.stderr[-500:]}",
         )
     return {"installed": True, "stdout": proc.stdout[-500:]}
+
+
+# ─── GitHub device-code auth ────────────────────────────────────────────────
+
+@router.get("/github/status")
+def github_status() -> dict:
+    return {
+        "gh_installed": github_auth.gh_available(),
+        "authenticated": github_auth.is_authenticated(),
+    }
+
+
+@router.get("/github/login")
+async def github_login_route() -> StreamingResponse:
+    """SSE: drive `gh auth login --web`, surface the device code, poll until done."""
+    async def generator():
+        from dataclasses import asdict
+        async for evt in github_auth.login():
+            yield _sse(asdict(evt))
+            if evt.phase in ("authenticated", "error", "timeout"):
+                return
+
+    return StreamingResponse(generator(), media_type="text/event-stream")
+
+
+# ─── API key storage ────────────────────────────────────────────────────────
+
+class ApiKeyBody(BaseModel):
+    provider_id: str
+    api_key: str
+    validate_key: bool = False  # if True, hit the provider's /v1/models to verify the key
+
+
+@router.get("/apikeys")
+def list_api_keys() -> dict:
+    return {"providers": api_keys.list_status()}
+
+
+@router.post("/apikeys")
+async def set_api_key(body: ApiKeyBody) -> dict:
+    if not body.api_key.strip():
+        raise HTTPException(status_code=400, detail="API key is empty.")
+
+    from ..llm.providers import PROVIDERS
+    provider = PROVIDERS.get(body.provider_id)
+    if not provider:
+        raise HTTPException(status_code=400, detail=f"Unknown provider: {body.provider_id}")
+
+    if body.validate_key:
+        # Optional validation: ask the provider's /v1/models endpoint
+        url = f"{provider.base_url}/models"
+        try:
+            async with httpx.AsyncClient(timeout=10.0) as client:
+                r = await client.get(url, headers={"Authorization": f"Bearer {body.api_key.strip()}"})
+            if r.status_code >= 400:
+                raise HTTPException(
+                    status_code=400,
+                    detail=f"{provider.display_name} rejected the key ({r.status_code}). Double-check and try again.",
+                )
+        except httpx.HTTPError as e:
+            raise HTTPException(status_code=502, detail=f"Couldn't reach {provider.display_name}: {e}")
+
+    api_keys.set_key(body.provider_id, body.api_key)
+    return {"ok": True, "provider_id": body.provider_id, "validated": body.validate_key}
+
+
+@router.delete("/apikeys/{provider_id}")
+def delete_api_key(provider_id: str) -> dict:
+    api_keys.delete_key(provider_id)
+    return {"ok": True, "provider_id": provider_id}

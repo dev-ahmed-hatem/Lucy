@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 from dataclasses import asdict
+from typing import Optional
 
 from fastapi import APIRouter
+from pydantic import BaseModel
 
+from ..wizard import state
 from ..wizard.dependencies import check_all_dict
 from ..wizard.hardware import probe, probe_dict
 from ..wizard.recommender import recommend_model
@@ -21,16 +24,41 @@ def probe_hardware() -> dict:
 
 @router.get("/deps")
 def check_deps() -> dict:
-    """Step 2: status of Docker, Ollama, Git, gh CLI."""
+    """Backstage diagnostics — status of Docker, Ollama, Git, gh CLI.
+    Not part of the user-visible wizard anymore; the auto-install routes are."""
     return check_all_dict()
 
 
 @router.get("/recommend")
 def recommend() -> dict:
-    """Step 3: pick the best Qwen2.5-Coder variant for this hardware."""
+    """Step 2: pick the best Qwen2.5-Coder variant for this hardware."""
     hw = probe()
     rec = recommend_model(hw)
     return {
         "hardware": probe_dict(),
         "recommendation": asdict(rec),
     }
+
+
+class CompleteBody(BaseModel):
+    model_id: Optional[str] = None
+    default_provider: str = "ollama"
+    skipped_steps: list[str] = []
+
+
+@router.post("/complete")
+def complete_wizard(body: CompleteBody) -> dict:
+    """Step 7: mark the wizard finished so future launches skip straight to chat."""
+    return state.mark_complete(
+        model_id=body.model_id,
+        default_provider=body.default_provider,
+        skipped_steps=body.skipped_steps,
+    )
+
+
+@router.get("/status")
+def wizard_status() -> dict:
+    """Renderer asks this on app boot to decide: show wizard or jump to chat?"""
+    s = state.read()
+    return {"complete": s is not None, "state": s}
+

@@ -20,6 +20,7 @@ from typing import AsyncIterator, Optional
 import httpx
 
 from .providers import PROVIDERS, ProviderConfig
+from ..wizard.api_keys import get_key as get_saved_key
 
 
 class ProviderError(RuntimeError):
@@ -47,11 +48,12 @@ def _auth_header(p: ProviderConfig) -> dict[str, str]:
     if not p.requires_key:
         # Ollama accepts any non-empty string in the OpenAI-compatible mode
         return {"Authorization": "Bearer ollama"}
-    key = os.environ.get(p.api_key_env) if p.api_key_env else None
+    # Prefer env var (for headless / docker scenarios), fall back to the wizard's saved config.
+    key = (os.environ.get(p.api_key_env) if p.api_key_env else None) or get_saved_key(p.id)
     if not key:
         raise ProviderError(
-            f"{p.display_name} requires an API key in env var {p.api_key_env}. "
-            f"Set it in the wizard's API keys step."
+            f"{p.display_name} requires an API key. "
+            f"Add one in Step 06 of the setup wizard, or export {p.api_key_env} before launching Lucy."
         )
     return {"Authorization": f"Bearer {key}"}
 

@@ -1,9 +1,9 @@
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import {
   CpuIcon,
-  PackageIcon,
   SparkleIcon,
   ChatIcon,
+  PackageIcon,
   LucyMark,
 } from './icons';
 
@@ -15,9 +15,13 @@ type NavItem = {
 };
 
 const WIZARD: NavItem[] = [
-  { to: '/wizard/probe',     label: 'Hardware',     step: '01', Icon: CpuIcon },
-  { to: '/wizard/deps',      label: 'Dependencies', step: '02', Icon: PackageIcon },
-  { to: '/wizard/recommend', label: 'Model',        step: '03', Icon: SparkleIcon },
+  { to: '/wizard/probe',     label: 'Hardware',  step: '01', Icon: CpuIcon },
+  { to: '/wizard/recommend', label: 'Model',     step: '02', Icon: SparkleIcon },
+  { to: '/wizard/install',   label: 'Install',   step: '03', Icon: PackageIcon },
+  { to: '/wizard/model',     label: 'Pull model', step: '04', Icon: PackageIcon },
+  { to: '/wizard/github',    label: 'GitHub',    step: '05', Icon: PackageIcon },
+  { to: '/wizard/apikeys',   label: 'API keys',  step: '06', Icon: SparkleIcon },
+  { to: '/wizard/launch',    label: 'Launch',    step: '07', Icon: ChatIcon },
 ];
 
 const TOOLS: NavItem[] = [
@@ -64,7 +68,6 @@ export function App() {
                   {n.step}
                 </span>
                 <span className="flex-1">{n.label}</span>
-                <n.Icon size={14} />
               </NavLink>
             );
           })}

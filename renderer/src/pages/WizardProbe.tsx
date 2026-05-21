@@ -61,8 +61,8 @@ export function WizardProbe() {
       </div>
 
       <div className="mt-10 flex justify-end animate-slide-up">
-        <Link to="/wizard/deps" className="btn-primary">
-          Check dependencies
+        <Link to="/wizard/recommend" className="btn-primary">
+          Pick a model
           <ArrowRightIcon size={16} />
         </Link>
       </div>

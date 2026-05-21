@@ -34,7 +34,7 @@ export function WizardRecommend() {
   return (
     <div>
       <StepHeader
-        step="03"
+        step="02"
         title="Lucy's recommended model."
         subtitle="Picked to balance speed and quality on your hardware. You can swap it later from settings."
       />
@@ -96,11 +96,11 @@ export function WizardRecommend() {
       )}
 
       <div className="mt-10 flex justify-between items-center animate-slide-up">
-        <Link to="/wizard/deps" className="btn-ghost">
+        <Link to="/wizard/probe" className="btn-ghost">
           <ArrowLeftIcon size={14} /> Back
         </Link>
-        <Link to="/chat" className="btn-primary">
-          Talk to Lucy <ArrowRightIcon size={16} />
+        <Link to="/wizard/install" className="btn-primary">
+          Install inference engine <ArrowRightIcon size={16} />
         </Link>
       </div>
     </div>
