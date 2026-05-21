@@ -8,16 +8,21 @@ import {
 import { Loading, BackendError } from './WizardProbe';
 
 type SettingsResp = {
-  saved: { ollama_models_dir?: string; installer_download_dir?: string };
+  saved: { ollama_models_dir?: string; installer_download_dir?: string; ollama_install_dir?: string };
   computed: {
     models_dir: string;
     blobs_dir: string;
     installer_dir: string;
+    install_dir: string;
     models_dir_source: 'settings' | 'env' | 'default';
     installer_dir_source: 'settings' | 'env' | 'default';
+    install_dir_source: 'settings' | 'env' | 'default';
+    install_dir_locked: boolean;
+    install_dir_supports_change: boolean;
     free_disk_models_gb: number | null;
     free_disk_installer_gb: number | null;
     ollama_reachable: boolean;
+    ollama_installed: boolean;
   };
 };
 
@@ -67,11 +72,138 @@ export function Settings() {
         </p>
       </header>
 
+      <InstallLocationSection settings={data} onChanged={() => setRefreshKey((k) => k + 1)} />
       <ModelsSection settings={data} onChanged={() => setRefreshKey((k) => k + 1)} />
       <InstalledModelsSection ollamaReachable={data.computed.ollama_reachable} refreshKey={refreshKey} />
       <ProviderAvailabilitySection />
       <InstallerSection settings={data} onChanged={() => setRefreshKey((k) => k + 1)} />
     </div>
+  );
+}
+
+// ─── Ollama install location ──────────────────────────────────────────────
+
+function InstallLocationSection({ settings, onChanged }: { settings: SettingsResp; onChanged: () => void }) {
+  const [draft, setDraft] = useState(settings.computed.install_dir);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const [done, setDone] = useState<string | null>(null);
+
+  useEffect(() => { setDraft(settings.computed.install_dir); }, [settings.computed.install_dir]);
+
+  const supportsChange = settings.computed.install_dir_supports_change;
+  const locked = settings.computed.install_dir_locked;
+  const readOnly = !supportsChange || locked;
+  const dirty = !readOnly && draft.trim() !== settings.computed.install_dir.trim();
+
+  const save = async () => {
+    setBusy(true); setErr(null); setDone(null);
+    try {
+      const r = await fetch(`${BACKEND_URL}/settings`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ollama_install_dir: draft }),
+      });
+      if (!r.ok) {
+        const body = await r.json().catch(() => ({}));
+        throw new Error(body.detail ?? `${r.status} ${r.statusText}`);
+      }
+      setDone('Saved. The wizard will install Ollama here.');
+      onChanged();
+    } catch (e) {
+      setErr((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const reset = async () => {
+    setBusy(true);
+    try {
+      await fetch(`${BACKEND_URL}/settings`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ clear: ['ollama_install_dir'] }),
+      });
+      onChanged();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Section
+      title="Ollama install location"
+      subtitle={
+        supportsChange
+          ? "Where Ollama itself gets installed. Customize before installation — once Ollama is on disk, moving it is risky and gets locked."
+          : "Where Ollama lives on your machine. Not customizable on this platform — the installer puts it at the platform default."
+      }
+      icon={<FolderIcon size={16} />}
+    >
+      <div className="space-y-3">
+        <div className="flex items-center justify-between text-[12px]">
+          <span className="text-zinc-500">Currently:</span>
+          <div className="flex items-center gap-2">
+            {locked && (
+              <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-md border border-amber-400/20 bg-amber-500/15 text-amber-300">
+                locked · already installed
+              </span>
+            )}
+            {!supportsChange && (
+              <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-md border border-white/[0.08] bg-white/[0.04] text-zinc-400">
+                platform-fixed
+              </span>
+            )}
+            <SourceBadge source={settings.computed.install_dir_source} />
+          </div>
+        </div>
+
+        {readOnly ? (
+          <div className="font-mono text-[13px] text-zinc-300 bg-black/40 border border-white/[0.06] rounded-xl px-4 py-3 break-all">
+            {settings.computed.install_dir}
+          </div>
+        ) : (
+          <PathPicker
+            value={draft}
+            onChange={setDraft}
+            placeholder="C:\Users\You\AppData\Local\Programs\Ollama"
+            title="Choose where Ollama installs"
+          />
+        )}
+
+        {locked && (
+          <div className="flex items-start gap-2 text-[12px] px-3 py-2 rounded-xl border border-amber-400/20 bg-amber-500/[0.06] text-amber-200">
+            <AlertIcon size={14} className="mt-0.5 shrink-0" />
+            <span>
+              Ollama is already installed at this location. Relocating an installed Ollama can break registry entries, the Windows service, and Start menu shortcuts. To change this, uninstall Ollama from <span className="font-mono text-amber-100">Windows Settings → Apps</span> first, then return here.
+            </span>
+          </div>
+        )}
+
+        {!supportsChange && (
+          <div className="text-[12px] text-zinc-500">
+            On macOS, Ollama installs to <code className="font-mono">/Applications</code>. On Linux, to <code className="font-mono">/usr/local/bin</code>. These can't be changed from inside Lucy.
+          </div>
+        )}
+
+        {err && <div className="text-[12px] text-rose-300 flex items-center gap-1"><AlertIcon size={12} /> {err}</div>}
+        {done && <div className="text-[12px] text-emerald-300 flex items-center gap-1"><CheckIcon size={12} /> {done}</div>}
+
+        {!readOnly && (
+          <div className="flex items-center justify-between pt-3 border-t border-white/[0.05]">
+            {settings.saved.ollama_install_dir ? (
+              <button onClick={reset} disabled={busy} className="btn-ghost text-[12px]">
+                Reset to default
+              </button>
+            ) : <span />}
+            <button onClick={save} disabled={!dirty || busy} className="btn-primary">
+              {busy ? 'Saving…' : 'Save'}
+            </button>
+          </div>
+        )}
+      </div>
+    </Section>
   );
 }
 

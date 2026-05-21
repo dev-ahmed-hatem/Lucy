@@ -17,7 +17,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 from ..wizard import ollama_models, settings as settings_mod
-from ..wizard.ollama_install import _installer_dir
+from ..wizard.ollama_install import _installer_dir, is_ollama_installed
 from ..wizard.ollama_models import OllamaUnreachable
 
 router = APIRouter(prefix="/settings", tags=["settings"])
@@ -31,18 +31,25 @@ async def get_settings() -> dict:
     saved = settings_mod.load()
     models_dir = settings_mod.effective_models_dir()
     installer_dir = settings_mod.effective_installer_dir()
+    install_dir = settings_mod.effective_install_dir()
     ollama_reachable = await ollama_models.is_reachable()
+    ollama_installed = is_ollama_installed()
     return {
         "saved": saved,
         "computed": {
             "models_dir": str(models_dir),
             "blobs_dir": str(models_dir / "blobs"),
             "installer_dir": str(installer_dir),
+            "install_dir": install_dir,
             "models_dir_source": _source_for("ollama_models_dir", saved, "OLLAMA_MODELS"),
             "installer_dir_source": _source_for("installer_download_dir", saved, None),
+            "install_dir_source": _source_for("ollama_install_dir", saved, None),
+            "install_dir_locked": ollama_installed,           # post-install: don't let the user change it
+            "install_dir_supports_change": settings_mod.install_dir_supports_change(),
             "free_disk_models_gb": ollama_models.free_disk_gb(models_dir),
             "free_disk_installer_gb": ollama_models.free_disk_gb(installer_dir),
             "ollama_reachable": ollama_reachable,
+            "ollama_installed": ollama_installed,
         },
     }
 
@@ -61,6 +68,7 @@ def _source_for(setting_key: str, saved: dict, env_var: Optional[str]) -> str:
 class SettingsBody(BaseModel):
     ollama_models_dir: Optional[str] = None
     installer_download_dir: Optional[str] = None
+    ollama_install_dir: Optional[str] = None  # Windows pre-install only
     restart_ollama: bool = False  # if true, attempt to restart Ollama with the new path
     clear: list[str] = []  # keys to reset to default (remove from settings.json)
 
@@ -84,6 +92,28 @@ async def update_settings(body: SettingsBody) -> dict:
         if not ok:
             raise HTTPException(status_code=400, detail=f"Installer download directory: {msg_or_path}")
         updates["installer_download_dir"] = msg_or_path
+
+    if body.ollama_install_dir is not None:
+        # Defensive: ignore on platforms where this knob doesn't exist.
+        if not settings_mod.install_dir_supports_change():
+            raise HTTPException(
+                status_code=400,
+                detail="Changing Ollama's install location is only supported on Windows.",
+            )
+        # Equally defensive: refuse to mutate after install — the UI already
+        # locks the field but the API is the source of truth.
+        if is_ollama_installed():
+            raise HTTPException(
+                status_code=409,
+                detail=(
+                    "Ollama is already installed. Uninstall it from Windows Settings → Apps "
+                    "before changing this location."
+                ),
+            )
+        ok, msg_or_path = settings_mod.validate_path(body.ollama_install_dir)
+        if not ok:
+            raise HTTPException(status_code=400, detail=f"Install location: {msg_or_path}")
+        updates["ollama_install_dir"] = msg_or_path
 
     # Honor `clear` — reset specified keys to default
     for k in body.clear:

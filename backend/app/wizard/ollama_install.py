@@ -111,14 +111,10 @@ def _complete_marker() -> Path:
 
 
 def _install_target_path() -> str:
-    """Where Ollama lives after install. Used for UI display only."""
-    sys = platform.system()
-    if sys == "Windows":
-        base = os.environ.get("LOCALAPPDATA") or str(Path.home() / "AppData" / "Local")
-        return str(Path(base) / "Programs" / "Ollama")
-    if sys == "Darwin":
-        return "/Applications/Ollama.app"
-    return "/usr/local/bin/ollama"
+    """Where Ollama lives after install. Respects the user's settings override
+    on Windows (via Inno Setup's /DIR= flag passed to OllamaSetup.exe)."""
+    from . import settings  # local import — avoid circular
+    return settings.effective_install_dir()
 
 
 def _free_disk_gb(at: Path) -> Optional[float]:
@@ -216,11 +212,25 @@ async def install_ollama() -> AsyncIterator[ProgressEvent]:
 
     # ── Install ────────────────────────────────────────────────────────────
     yield ProgressEvent("install", 0.0, "Installing inference engine…")
+
+    # Honor the user's custom install location if set (Windows-only, before install).
+    # Inno Setup installers (OllamaSetup.exe) accept /DIR="<path>" to override the
+    # default install directory. The flag is harmless if not recognized.
+    extra_args: list[str] = []
+    if platform.system() == "Windows":
+        from . import settings  # local import — avoid circular
+        custom_dir = settings.load().get("ollama_install_dir")
+        if custom_dir:
+            extra_args.append(f'/DIR={custom_dir}')
+
     try:
         if platform.system() == "Linux":
             proc = subprocess.run(["sh", str(final)], capture_output=True, text=True, timeout=600)
         else:
-            proc = subprocess.run([str(final), *spec.silent_args], capture_output=True, text=True, timeout=600)
+            proc = subprocess.run(
+                [str(final), *spec.silent_args, *extra_args],
+                capture_output=True, text=True, timeout=600,
+            )
     except subprocess.TimeoutExpired:
         yield ProgressEvent("error", 0.0, "Installer timed out after 10 minutes.")
         return

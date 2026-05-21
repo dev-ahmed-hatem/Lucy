@@ -96,6 +96,40 @@ def effective_installer_dir() -> Path:
     return Path(tempfile.gettempdir())
 
 
+def platform_default_install_dir() -> str:
+    """Where the platform's Ollama installer puts the binary by default."""
+    sys = platform.system()
+    if sys == "Windows":
+        base = os.environ.get("LOCALAPPDATA") or str(Path.home() / "AppData" / "Local")
+        return str(Path(base) / "Programs" / "Ollama")
+    if sys == "Darwin":
+        return "/Applications/Ollama.app"
+    return "/usr/local/bin/ollama"
+
+
+def effective_install_dir() -> str:
+    """Where Ollama lives after install. User-overridable on Windows only —
+    OllamaSetup.exe is Inno Setup-based and accepts /DIR="<path>". macOS and
+    Linux installers don't expose a comparable knob; we return the platform
+    default and the UI shows the field as read-only on those platforms.
+
+    Once Ollama is installed, this should be treated as locked by the UI —
+    relocating an installed Ollama is risky (registry entries, service paths,
+    Start menu shortcuts) and the user explicitly asked us to prevent it."""
+    if platform.system() != "Windows":
+        return platform_default_install_dir()
+    s = load()
+    explicit = s.get("ollama_install_dir")
+    if explicit:
+        return str(Path(explicit).expanduser().resolve())
+    return platform_default_install_dir()
+
+
+def install_dir_supports_change() -> bool:
+    """True when the platform's installer can be told to install elsewhere."""
+    return platform.system() == "Windows"
+
+
 # ─── Path validation (called by the POST /settings route) ──────────────────
 
 def validate_path(p: str) -> tuple[bool, str]:
