@@ -126,3 +126,118 @@
     @apply py-20 sm:py-28;
   }
 }
+
+/* ── Letter intro splash ──────────────────────────────────────────────────
+   Quiet, premium reveal: the L rises in (opacity + scale + blur clearing),
+   a single sheen sweeps across once, and an ambient glow pulses thereafter.
+   All decorative — disabled by prefers-reduced-motion. */
+@keyframes letter-rise {
+  0% {
+    opacity: 0;
+    transform: scale(0.94) translateY(10px);
+    filter: blur(12px) drop-shadow(0 0 0 rgba(168, 85, 247, 0));
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    filter: blur(0) drop-shadow(0 0 36px rgba(168, 85, 247, 0.28));
+  }
+}
+
+@keyframes letter-glow-loop {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 32px rgba(168, 85, 247, 0.22));
+  }
+  50% {
+    filter: drop-shadow(0 0 56px rgba(217, 70, 239, 0.38));
+  }
+}
+
+@keyframes letter-sheen-sweep {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(320px);
+  }
+}
+
+@keyframes letter-caption-rise {
+  0%,
+  35% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes letter-hint-rise {
+  0%,
+  60% {
+    opacity: 0;
+    transform: translate(-50%, 6px);
+  }
+  100% {
+    opacity: 0.65;
+    transform: translate(-50%, 0);
+  }
+}
+
+@keyframes letter-hint-bob {
+  0%,
+  100% {
+    transform: translate(-50%, 0);
+  }
+  50% {
+    transform: translate(-50%, 5px);
+  }
+}
+
+.letter-l {
+  animation:
+    letter-rise 1.5s cubic-bezier(0.16, 1, 0.3, 1) both,
+    letter-glow-loop 7s ease-in-out 1.6s infinite;
+  will-change: transform, opacity, filter;
+}
+
+.letter-l-sheen {
+  /* Skewed sheen stripe that sweeps once across the clipped L. */
+  transform: translateX(0);
+  animation: letter-sheen-sweep 2.8s cubic-bezier(0.45, 0.05, 0.25, 1) 1.6s 1 forwards;
+  transform-box: fill-box;
+}
+
+.letter-l-caption {
+  animation: letter-caption-rise 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.65s both;
+  will-change: transform, opacity;
+}
+
+.letter-l-hint {
+  animation:
+    letter-hint-rise 1.4s cubic-bezier(0.16, 1, 0.3, 1) 1.2s both,
+    letter-hint-bob 2.6s ease-in-out 2.6s infinite;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .letter-l,
+  .letter-l-sheen,
+  .letter-l-caption,
+  .letter-l-hint {
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+    filter: none !important;
+  }
+  .letter-l-sheen {
+    display: none;
+  }
+  .letter-l-hint {
+    opacity: 0.6;
+    transform: translateX(-50%) !important;
+  }
+}
