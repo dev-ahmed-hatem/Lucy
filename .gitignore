@@ -27,6 +27,24 @@ release/
 *.AppImage
 *.deb
 
+# PyInstaller — intermediate build cache + frozen output
+backend/build/
+backend/dist/
+*.spec.bak
+
+# Installer subproject — node deps, packaged payload, build output
+installer/node_modules/
+installer/dist/
+installer/out/
+installer/resources/*.zip
+installer/resources/lucy-payload/
+
+# Next.js — landing/ build artifacts
+landing/.next/
+landing/out/
+landing/node_modules/
+landing/next-env.d.ts
+
 # IDE
 .vscode/
 .idea/
