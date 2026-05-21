@@ -62,12 +62,15 @@ PROVIDERS: dict[str, ProviderConfig] = {
         # here. The default below is intentionally the most stable long-running
         # model on Groq's free tier.
         default_model="llama-3.3-70b-versatile",
+        # Verified live on Groq's /v1/models as of 2026-05-21. The Settings page's
+        # "Provider availability" section live-checks this any time the user opens it.
         free_models=(
             "llama-3.3-70b-versatile",
             "llama-3.1-8b-instant",
-            "qwen/qwen3-32b",          # may or may not be live in your region — verify in Groq console
-            "openai/gpt-oss-120b",     # newer, strong on code; verify availability
-            "deepseek-r1-distill-llama-70b",
+            "qwen/qwen3-32b",
+            "openai/gpt-oss-120b",
+            "openai/gpt-oss-20b",
+            "meta-llama/llama-4-scout-17b-16e-instruct",
         ),
         notes="Free tier. Extremely fast (200+ tok/s). Rate-limited per minute and per day. "
               "Models change — confirm availability at console.groq.com/docs/models.",

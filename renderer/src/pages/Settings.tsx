@@ -3,7 +3,7 @@ import { api, BACKEND_URL } from '../api';
 import { PathPicker } from '../components/PathPicker';
 import {
   AlertIcon, CheckIcon, FolderIcon, HardDriveIcon, RefreshIcon,
-  SettingsIcon, CopyIcon,
+  SettingsIcon, CopyIcon, SparkleIcon, ChevronDownIcon,
 } from '../icons';
 import { Loading, BackendError } from './WizardProbe';
 
@@ -69,6 +69,7 @@ export function Settings() {
 
       <ModelsSection settings={data} onChanged={() => setRefreshKey((k) => k + 1)} />
       <InstalledModelsSection ollamaReachable={data.computed.ollama_reachable} refreshKey={refreshKey} />
+      <ProviderAvailabilitySection />
       <InstallerSection settings={data} onChanged={() => setRefreshKey((k) => k + 1)} />
     </div>
   );
@@ -381,6 +382,210 @@ function InstallerSection({ settings, onChanged }: { settings: SettingsResp; onC
         </div>
       </div>
     </Section>
+  );
+}
+
+// ─── Provider availability (live-fetched model lists) ─────────────────────
+
+type Provider = {
+  id: string;
+  display_name: string;
+  default_model: string;
+  free_models: string[];
+  requires_key: boolean;
+  api_key_env: string | null;
+  notes: string;
+};
+
+type Availability = {
+  provider_id: string;
+  reachable: boolean;
+  models: string[];
+  free_intersect: string[];
+  extras: string[];
+  missing: string[];
+  cached_at: number | null;
+  reason: string | null;
+};
+
+function ProviderAvailabilitySection() {
+  const [providers, setProviders] = useState<Provider[] | null>(null);
+
+  useEffect(() => {
+    api<{ providers: Provider[] }>('/providers')
+      .then((p) => setProviders(p.providers))
+      .catch(() => setProviders([]));
+  }, []);
+
+  return (
+    <Section
+      title="Provider availability"
+      subtitle="What each provider currently serves, fetched live. Providers retire models without warning — this is how Lucy notices."
+      icon={<SparkleIcon size={16} />}
+    >
+      {!providers ? (
+        <div className="text-zinc-500 text-sm">Loading providers…</div>
+      ) : (
+        <div className="space-y-3">
+          {providers.map((p) => (
+            <ProviderRow key={p.id} provider={p} />
+          ))}
+        </div>
+      )}
+    </Section>
+  );
+}
+
+function ProviderRow({ provider }: { provider: Provider }) {
+  const [open, setOpen] = useState(false);
+  const [avail, setAvail] = useState<Availability | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  const fetchAvail = async (force: boolean) => {
+    setLoading(true);
+    try {
+      const path = force
+        ? `/providers/${provider.id}/models/refresh`
+        : `/providers/${provider.id}/models`;
+      const r = await fetch(`${BACKEND_URL}${path}`, { method: force ? 'POST' : 'GET' });
+      const data = await r.json();
+      setAvail(data);
+    } catch (e) {
+      setAvail({
+        provider_id: provider.id,
+        reachable: false,
+        models: [], free_intersect: [], extras: [], missing: provider.free_models,
+        cached_at: null,
+        reason: String(e),
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (open && !avail) fetchAvail(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
+  const cachedAgo = avail?.cached_at
+    ? Math.max(0, Math.round((Date.now() / 1000 - avail.cached_at) / 60))
+    : null;
+
+  return (
+    <div className="rounded-xl border border-white/[0.05] bg-white/[0.02] overflow-hidden">
+      <button
+        onClick={() => setOpen((v) => !v)}
+        className="w-full px-4 py-3 flex items-center gap-3 hover:bg-white/[0.02] transition-colors text-left"
+      >
+        <ProviderStatusDot avail={avail} />
+        <div className="flex-1 min-w-0">
+          <div className="font-medium text-zinc-100 text-sm">{provider.display_name}</div>
+          <div className="text-[11px] text-zinc-500 truncate">
+            {avail
+              ? avail.reachable
+                ? `${avail.models.length} models available · ${avail.free_intersect.length} in Lucy's curated list`
+                : (avail.reason ?? 'Unreachable')
+              : provider.requires_key
+                ? 'Click to check live availability'
+                : 'Local — always reachable'}
+          </div>
+        </div>
+        {cachedAgo !== null && (
+          <span className="text-[10px] font-mono text-zinc-500 shrink-0">
+            cached {cachedAgo}m ago
+          </span>
+        )}
+        <ChevronDownIcon size={14} className={'text-zinc-500 transition-transform ' + (open ? '' : '-rotate-90')} />
+      </button>
+
+      {open && (
+        <div className="border-t border-white/[0.06] px-4 py-3 space-y-3">
+          {loading && !avail ? (
+            <div className="text-[12px] text-zinc-500">Fetching…</div>
+          ) : !avail ? null : !avail.reachable ? (
+            <div className="text-[12px] text-amber-300 flex items-start gap-2">
+              <AlertIcon size={12} className="mt-0.5 shrink-0" />
+              <span>{avail.reason}</span>
+            </div>
+          ) : (
+            <>
+              {avail.free_intersect.length > 0 && (
+                <ModelList
+                  label="Curated · live"
+                  tone="emerald"
+                  models={avail.free_intersect}
+                  defaultModel={provider.default_model}
+                />
+              )}
+              {avail.missing.length > 0 && (
+                <ModelList
+                  label="In Lucy's list but provider doesn't serve them anymore"
+                  tone="rose"
+                  models={avail.missing}
+                />
+              )}
+              {avail.extras.length > 0 && (
+                <details className="text-[12px]">
+                  <summary className="cursor-pointer text-zinc-400 hover:text-zinc-200 text-[11px] uppercase tracking-wider">
+                    Other models the provider serves ({avail.extras.length})
+                  </summary>
+                  <ul className="mt-2 space-y-1">
+                    {avail.extras.map((m) => (
+                      <li key={m} className="font-mono text-[11px] text-zinc-500">{m}</li>
+                    ))}
+                  </ul>
+                </details>
+              )}
+            </>
+          )}
+
+          <div className="flex justify-end pt-2 border-t border-white/[0.05]">
+            <button
+              onClick={() => fetchAvail(true)}
+              disabled={loading}
+              className="btn-ghost text-[12px]"
+            >
+              <RefreshIcon size={12} />
+              {loading ? 'Refreshing…' : 'Refresh'}
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ProviderStatusDot({ avail }: { avail: Availability | null }) {
+  let color = 'bg-zinc-600';
+  if (avail?.reachable) color = 'bg-emerald-400';
+  else if (avail && !avail.reachable) color = 'bg-amber-400';
+  return <span className={`shrink-0 h-2 w-2 rounded-full ${color}`} />;
+}
+
+function ModelList({
+  label, tone, models, defaultModel,
+}: { label: string; tone: 'emerald' | 'rose'; models: string[]; defaultModel?: string }) {
+  const toneClass = tone === 'emerald'
+    ? 'text-emerald-300 border-emerald-400/20 bg-emerald-500/[0.04]'
+    : 'text-rose-300 border-rose-400/20 bg-rose-500/[0.04]';
+  return (
+    <div>
+      <div className="text-[10px] uppercase tracking-[0.18em] text-zinc-500 mb-1.5">{label}</div>
+      <ul className="space-y-1">
+        {models.map((m) => (
+          <li
+            key={m}
+            className={'flex items-center gap-2 px-2.5 py-1.5 rounded-md border font-mono text-[11px] ' + toneClass}
+          >
+            <span className="truncate">{m}</span>
+            {defaultModel === m && (
+              <span className="ml-auto text-[9px] uppercase tracking-wider opacity-70">default</span>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
