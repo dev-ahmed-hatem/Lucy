@@ -2,20 +2,20 @@
   "name": "lucy",
   "version": "0.0.1",
   "private": true,
-  "description": "Lucy — a local-first desktop AI coding agent. One-tool wizard, Qwen2.5-Coder via Ollama, free-API Power Mode.",
+  "description": "Lucy \u2014 a local-first desktop AI coding agent. One-tool wizard, Qwen2.5-Coder via Ollama, free-API Power Mode.",
   "main": "electron/main.js",
   "scripts": {
-    "dev:renderer": "npm --prefix renderer run dev",
-    "dev:backend": "python -m uvicorn app.main:app --reload --port 8765 --app-dir backend",
-    "dev:electron": "electron .",
-    "dev": "concurrently -k -n backend,renderer,electron -c blue,green,magenta \"npm:dev:backend\" \"npm:dev:renderer\" \"npm:dev:electron\"",
-    "build:icons": "node build/make-icons.mjs",
-    "build:backend": "cd backend && python ../build/run-pyinstaller.py --clean --noconfirm lucy-backend.spec && python ../build/run-pyinstaller.py --clean --noconfirm lucy-cli.spec",
-    "build:renderer": "npm --prefix renderer run build",
-    "build:lucy-dir": "electron-builder --dir",
-    "build:zip-lucy": "node build/zip-lucy.mjs",
-    "build:installer": "npm --prefix installer run build",
-    "build": "npm run build:icons && npm run build:backend && npm run build:renderer && npm run build:lucy-dir && npm run build:zip-lucy && npm run build:installer"
+    "dev:renderer": "node init && npm --prefix renderer run dev",
+    "dev:backend": "node init && python -m uvicorn app.main:app --reload --port 8765 --app-dir backend",
+    "dev:electron": "node init && electron .",
+    "dev": "node init && concurrently -k -n backend,renderer,electron -c blue,green,magenta \"npm:dev:backend\" \"npm:dev:renderer\" \"npm:dev:electron\"",
+    "build:icons": "node init && node build/make-icons.mjs",
+    "build:backend": "node init && cd backend && python ../build/run-pyinstaller.py --clean --noconfirm lucy-backend.spec && python ../build/run-pyinstaller.py --clean --noconfirm lucy-cli.spec",
+    "build:renderer": "node init && npm --prefix renderer run build",
+    "build:lucy-dir": "node init && electron-builder --dir",
+    "build:zip-lucy": "node init && node build/zip-lucy.mjs",
+    "build:installer": "node init && npm --prefix installer run build",
+    "build": "node init && npm run build:icons && npm run build:backend && npm run build:renderer && npm run build:lucy-dir && npm run build:zip-lucy && npm run build:installer"
   },
   "devDependencies": {
     "adm-zip": "^0.5.17",
@@ -29,7 +29,7 @@
   "build": {
     "appId": "ai.lucy.desktop",
     "productName": "Lucy",
-    "copyright": "Copyright © 2026",
+    "copyright": "Copyright \u00a9 2026",
     "directories": {
       "output": "release",
       "buildResources": "build"

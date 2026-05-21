@@ -2,11 +2,11 @@
   "name": "lucy-landing",
   "version": "0.0.1",
   "private": true,
-  "description": "Lucy marketing landing page — Next.js + Tailwind.",
+  "description": "Lucy marketing landing page \u2014 Next.js + Tailwind.",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
+    "dev": "node init && next dev",
+    "build": "node init && next build",
+    "start": "node init && next start",
     "lint": "next lint"
   },
   "dependencies": {

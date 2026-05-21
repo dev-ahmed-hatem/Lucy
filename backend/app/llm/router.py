@@ -13,6 +13,7 @@ settings UI have something to talk to before OpenHands is wired in.
 
 from __future__ import annotations
 
+import json
 import os
 from dataclasses import dataclass
 from typing import AsyncIterator, Optional
@@ -59,6 +60,18 @@ def _auth_header(p: ProviderConfig) -> dict[str, str]:
     return {"Authorization": f"Bearer {key}"}
 
 
+def _extract_error(body: str, status: int) -> str:
+    """Pull the human-readable message out of a provider JSON error body."""
+    try:
+        data = json.loads(body)
+        msg = (data.get("error") or {}).get("message") or data.get("message")
+        if msg:
+            return str(msg)
+    except (json.JSONDecodeError, AttributeError):
+        pass
+    return f"HTTP {status}: {body[:300]}"
+
+
 async def chat(req: ChatRequest, tools: Optional[list[dict]] = None) -> dict:
     """One-shot chat completion. Pass `tools` to enable OpenAI-style function
     calling — the response will include `choices[0].message.tool_calls` when
@@ -85,7 +98,7 @@ async def chat(req: ChatRequest, tools: Optional[list[dict]] = None) -> dict:
         hint = " Is Ollama running?" if p.id == "ollama" else ""
         raise ProviderError(f"Couldn't reach {p.display_name}: {e}.{hint}") from e
     if r.status_code >= 400:
-        raise ProviderError(f"{p.display_name} {r.status_code}: {r.text[:500]}")
+        raise ProviderError(f"{p.display_name} error: {_extract_error(r.text, r.status_code)}")
     return r.json()
 
 
@@ -108,8 +121,8 @@ async def chat_stream(req: ChatRequest) -> AsyncIterator[str]:
     async with httpx.AsyncClient(timeout=None) as client:
         async with client.stream("POST", url, json=payload, headers=headers) as r:
             if r.status_code >= 400:
-                body = await r.aread()
-                raise ProviderError(f"{p.display_name} {r.status_code}: {body.decode()[:500]}")
+                body = (await r.aread()).decode()
+                raise ProviderError(f"{p.display_name} error: {_extract_error(body, r.status_code)}")
             async for line in r.aiter_lines():
                 if line:
                     yield line

@@ -46,7 +46,6 @@ landing/node_modules/
 landing/next-env.d.ts
 
 # IDE
-.vscode/
 .idea/
 *.swp
 
@@ -55,8 +54,6 @@ landing/next-env.d.ts
 Thumbs.db
 
 # Local config / secrets
-.env
-.env.local
 .env.*.local
 config.local.toml
 *.key
@@ -65,3 +62,4 @@ config.local.toml
 
 # OpenHands fork (added later as a submodule or vendored dir — exclude from main repo until linked)
 vendor/openhands/
+config.bat
