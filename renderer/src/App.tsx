@@ -1,4 +1,5 @@
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import { TitleBar } from './components/TitleBar';
 import {
   CpuIcon,
   SparkleIcon,
@@ -33,7 +34,10 @@ export function App() {
   const loc = useLocation();
 
   return (
-    <div className="relative z-10 h-screen flex">
+    <div className="relative z-10 h-screen flex flex-col">
+      <TitleBar />
+
+      <div className="flex-1 min-h-0 flex">
       {/* ── Sidebar ───────────────────────────────────────── */}
       <aside className="w-72 shrink-0 border-r border-white/[0.06] bg-ink-900/40 backdrop-blur-xl flex flex-col">
         {/* Brand */}
@@ -120,6 +124,7 @@ export function App() {
           <Outlet />
         </div>
       </main>
+      </div>
     </div>
   );
 }

@@ -17,4 +17,19 @@ contextBridge.exposeInMainWorld('lucy', {
       return null;
     }
   },
+
+  // Window controls — driven by the custom TitleBar in the renderer.
+  // All ops resolve cleanly when not in Electron (window is undefined) so
+  // dev-in-browser doesn't blow up; TitleBar just hides itself.
+  window: {
+    minimize: () => ipcRenderer.invoke('lucy:window:minimize').catch(() => {}),
+    toggleMaximize: () => ipcRenderer.invoke('lucy:window:toggle-maximize').catch(() => false),
+    close: () => ipcRenderer.invoke('lucy:window:close').catch(() => {}),
+    isMaximized: () => ipcRenderer.invoke('lucy:window:is-maximized').catch(() => false),
+    onMaximizeChanged: (cb) => {
+      const handler = (_evt, isMax) => cb(!!isMax);
+      ipcRenderer.on('window:maximize-changed', handler);
+      return () => ipcRenderer.removeListener('window:maximize-changed', handler);
+    },
+  },
 });

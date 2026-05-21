@@ -3,6 +3,13 @@ declare global {
     lucy?: {
       backendUrl: string;
       pickFolder?: (opts?: { title?: string; defaultPath?: string }) => Promise<string | null>;
+      window?: {
+        minimize: () => Promise<void>;
+        toggleMaximize: () => Promise<boolean>;
+        close: () => Promise<void>;
+        isMaximized: () => Promise<boolean>;
+        onMaximizeChanged: (cb: (isMaximized: boolean) => void) => () => void;
+      };
     };
   }
 }

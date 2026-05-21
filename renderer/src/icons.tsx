@@ -221,6 +221,49 @@ export function FolderOpenIcon({ size, ...rest }: IconProps) {
   );
 }
 
+// ─── Window control icons ─────────────────────────────────────────────────
+// Drawn at fine stroke weight to match the Windows convention; centered in
+// their own no-drag click target inside TitleBar.tsx.
+
+export function MinimizeWinIcon({ size = 10, ...rest }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 10 10" fill="none"
+         stroke="currentColor" strokeWidth="1" strokeLinecap="round" {...rest}>
+      <line x1="1.5" y1="5" x2="8.5" y2="5" />
+    </svg>
+  );
+}
+
+export function MaximizeWinIcon({ size = 10, ...rest }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 10 10" fill="none"
+         stroke="currentColor" strokeWidth="1" strokeLinejoin="round" {...rest}>
+      <rect x="1.5" y="1.5" width="7" height="7" rx="0.5" />
+    </svg>
+  );
+}
+
+export function RestoreWinIcon({ size = 10, ...rest }: IconProps) {
+  // Two stacked squares — the standard "restore from maximized" glyph.
+  return (
+    <svg width={size} height={size} viewBox="0 0 10 10" fill="none"
+         stroke="currentColor" strokeWidth="1" strokeLinejoin="round" {...rest}>
+      <rect x="2.5" y="1" width="6" height="6" rx="0.5" />
+      <path d="M1.5 3.5 L1.5 8.5 L6.5 8.5" />
+    </svg>
+  );
+}
+
+export function CloseWinIcon({ size = 10, ...rest }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 10 10" fill="none"
+         stroke="currentColor" strokeWidth="1" strokeLinecap="round" {...rest}>
+      <line x1="2" y1="2" x2="8" y2="8" />
+      <line x1="8" y1="2" x2="2" y2="8" />
+    </svg>
+  );
+}
+
 export function LucyMark({ size = 24, ...rest }: IconProps) {
   // Lucy mark v2 — "Obsidian Orb." Deep violet inner glow falling to near-black
   // at the rim, with a small bright fuchsia "consciousness pupil" inside, and

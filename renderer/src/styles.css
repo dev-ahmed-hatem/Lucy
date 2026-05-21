@@ -107,4 +107,16 @@
   .dot {
     @apply inline-block h-1.5 w-1.5 rounded-full;
   }
+
+  /* Custom titlebar drag regions. Electron treats CSS app-region as the hint
+     for whether mouse-drag moves the window; -no-drag carves out clickable
+     islands (buttons) inside the drag strip. */
+  .drag-region {
+    -webkit-app-region: drag;
+    app-region: drag;
+  }
+  .no-drag {
+    -webkit-app-region: no-drag;
+    app-region: no-drag;
+  }
 }

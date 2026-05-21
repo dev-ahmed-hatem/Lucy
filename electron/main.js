@@ -7,10 +7,13 @@
 //      In production, load the built renderer from disk.
 //   4. Cleanly terminate the Python sidecar on app quit.
 
-const { app, BrowserWindow, dialog, ipcMain, shell } = require('electron');
+const { app, BrowserWindow, Menu, dialog, ipcMain, shell } = require('electron');
 const { spawn } = require('node:child_process');
 const path = require('node:path');
 const http = require('node:http');
+
+// Hide the native menu bar entirely — Lucy ships a custom titlebar.
+Menu.setApplicationMenu(null);
 
 const isDev = !app.isPackaged;
 const BACKEND_PORT = 8765;
@@ -127,6 +130,8 @@ async function createWindow() {
     title: 'Lucy',
     backgroundColor: '#07070a',  // matches body bg in styles.css to avoid white flash
     show: false,                 // wait for ready-to-show so we can cross-fade with splash
+    frame: false,                // custom titlebar lives in the renderer (TitleBar.tsx)
+    autoHideMenuBar: true,
     webPreferences: {
       contextIsolation: true,
       nodeIntegration: false,
@@ -134,10 +139,23 @@ async function createWindow() {
     },
   });
 
+  // Start maximized. Calling .maximize() before .show() means the user
+  // never sees the un-maximized window pop in.
+  mainWindow.maximize();
+
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
     shell.openExternal(url);
     return { action: 'deny' };
   });
+
+  // Push maximize state changes to the renderer so the titlebar can swap
+  // between the maximize and restore icons.
+  const sendMaximizeState = () => {
+    if (!mainWindow || mainWindow.isDestroyed()) return;
+    mainWindow.webContents.send('window:maximize-changed', mainWindow.isMaximized());
+  };
+  mainWindow.on('maximize', sendMaximizeState);
+  mainWindow.on('unmaximize', sendMaximizeState);
 
   // Reveal the main window only after both the page is renderable AND we've
   // finished fading the splash out. Avoids the brief white flash that Electron
@@ -169,6 +187,23 @@ ipcMain.handle('lucy:pick-folder', async (_evt, opts) => {
   });
   if (result.canceled || !result.filePaths?.length) return null;
   return result.filePaths[0];
+});
+
+// ── IPC: window controls (custom titlebar in the renderer drives these) ────
+ipcMain.handle('lucy:window:minimize', () => {
+  if (mainWindow && !mainWindow.isDestroyed()) mainWindow.minimize();
+});
+ipcMain.handle('lucy:window:toggle-maximize', () => {
+  if (!mainWindow || mainWindow.isDestroyed()) return false;
+  if (mainWindow.isMaximized()) mainWindow.unmaximize();
+  else mainWindow.maximize();
+  return mainWindow.isMaximized();
+});
+ipcMain.handle('lucy:window:close', () => {
+  if (mainWindow && !mainWindow.isDestroyed()) mainWindow.close();
+});
+ipcMain.handle('lucy:window:is-maximized', () => {
+  return !!(mainWindow && !mainWindow.isDestroyed() && mainWindow.isMaximized());
 });
 
 app.whenReady().then(async () => {
