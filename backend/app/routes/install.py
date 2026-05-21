@@ -26,6 +26,7 @@ from pydantic import BaseModel
 from ..wizard import api_keys, github_auth, ollama_models
 from ..wizard.ollama_install import (
     install_ollama,
+    install_state,
     is_ollama_installed,
     wait_for_ollama_ready,
 )
@@ -66,6 +67,14 @@ def ollama_status() -> dict:
     return {
         "installed": is_ollama_installed(),
     }
+
+
+@router.get("/install/ollama/state")
+async def install_ollama_state() -> dict:
+    """Detailed install state: any partial download present, expected total
+    size, filesystem paths, free disk. Used by the renderer on mount to surface
+    Resume vs Start, and to fill the storage strip."""
+    return await install_state()
 
 
 # ─── Model pull ─────────────────────────────────────────────────────────────
