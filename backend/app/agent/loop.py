@@ -67,6 +67,9 @@ async def run_turn(session: Session, user_message: str) -> None:
             except ProviderError as e:
                 await session.emit({"type": "error", "message": str(e)})
                 break
+            except Exception as e:  # pragma: no cover — last-resort guardrail
+                await session.emit({"type": "error", "message": f"{type(e).__name__}: {e}"})
+                break
 
             choice = (response.get("choices") or [{}])[0]
             msg = choice.get("message") or {}

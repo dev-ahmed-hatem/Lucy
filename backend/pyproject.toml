@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lucy-backend"
+version = "0.0.1"
+description = "Lucy — local-first AI coding agent (FastAPI backend + lucy CLI)"
+requires-python = ">=3.10"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "httpx>=0.27.0",
+    "psutil>=6.0.0",
+    "pydantic>=2.9.0",
+    "rich>=13.7.0",
+]
+
+[project.scripts]
+lucy = "app.cli.main:cli"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["app*"]

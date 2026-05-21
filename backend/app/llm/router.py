@@ -76,11 +76,17 @@ async def chat(req: ChatRequest, tools: Optional[list[dict]] = None) -> dict:
         payload["tools"] = tools
         payload["tool_choice"] = req.tool_choice or "auto"
     headers = {"Content-Type": "application/json", **_auth_header(p)}
-    async with httpx.AsyncClient(timeout=120.0) as client:
-        r = await client.post(url, json=payload, headers=headers)
-        if r.status_code >= 400:
-            raise ProviderError(f"{p.display_name} {r.status_code}: {r.text[:500]}")
-        return r.json()
+    try:
+        async with httpx.AsyncClient(timeout=120.0) as client:
+            r = await client.post(url, json=payload, headers=headers)
+    except httpx.HTTPError as e:
+        # Transport failure (DNS, TCP refused, timeout, etc.) — most common
+        # case is "Ollama isn't running." Make the message actionable.
+        hint = " Is Ollama running?" if p.id == "ollama" else ""
+        raise ProviderError(f"Couldn't reach {p.display_name}: {e}.{hint}") from e
+    if r.status_code >= 400:
+        raise ProviderError(f"{p.display_name} {r.status_code}: {r.text[:500]}")
+    return r.json()
 
 
 async def chat_stream(req: ChatRequest) -> AsyncIterator[str]:
