@@ -35,6 +35,7 @@ class ChatRequest:
     temperature: float = 0.2
     max_tokens: int = 2048
     stream: bool = False
+    tool_choice: Optional[str] = None  # "auto" | "required" | "none" — let LLM decide by default
 
 
 def _resolve(provider_id: str) -> ProviderConfig:
@@ -58,16 +59,22 @@ def _auth_header(p: ProviderConfig) -> dict[str, str]:
     return {"Authorization": f"Bearer {key}"}
 
 
-async def chat(req: ChatRequest) -> dict:
+async def chat(req: ChatRequest, tools: Optional[list[dict]] = None) -> dict:
+    """One-shot chat completion. Pass `tools` to enable OpenAI-style function
+    calling — the response will include `choices[0].message.tool_calls` when
+    the model wants to use one."""
     p = _resolve(req.provider_id)
     url = f"{p.base_url}/chat/completions"
-    payload = {
+    payload: dict = {
         "model": req.model or p.default_model,
         "messages": req.messages,
         "temperature": req.temperature,
         "max_tokens": req.max_tokens,
         "stream": False,
     }
+    if tools:
+        payload["tools"] = tools
+        payload["tool_choice"] = req.tool_choice or "auto"
     headers = {"Content-Type": "application/json", **_auth_header(p)}
     async with httpx.AsyncClient(timeout=120.0) as client:
         r = await client.post(url, json=payload, headers=headers)
