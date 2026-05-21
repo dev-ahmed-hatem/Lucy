@@ -23,12 +23,13 @@ from fastapi import APIRouter, HTTPException
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
-from ..wizard import api_keys, github_auth
+from ..wizard import api_keys, github_auth, ollama_models
 from ..wizard.ollama_install import (
     install_ollama,
     is_ollama_installed,
     wait_for_ollama_ready,
 )
+from ..wizard.ollama_models import OllamaUnreachable
 
 router = APIRouter(prefix="/wizard", tags=["wizard-install"])
 
@@ -146,6 +147,31 @@ def install_gh_route() -> dict:
             detail=f"Installer exited {proc.returncode}: {proc.stderr[-500:]}",
         )
     return {"installed": True, "stdout": proc.stdout[-500:]}
+
+
+# ─── Installed models + storage info ───────────────────────────────────────
+
+@router.get("/models/installed")
+async def models_installed() -> dict:
+    """Map of `{model_id: {size_gb, digest, modified_at}}`. Falls back to an
+    empty map (with `reachable: false`) when Ollama isn't up yet — the renderer
+    just hides install-status badges in that case."""
+    try:
+        installed = await ollama_models.list_installed()
+        return {"reachable": True, "models": installed}
+    except OllamaUnreachable as e:
+        return {"reachable": False, "models": {}, "reason": str(e)}
+
+
+@router.get("/models/storage")
+def models_storage() -> dict:
+    """Filesystem path Ollama writes blobs to + free space on that volume."""
+    d = ollama_models.models_dir()
+    return {
+        "models_dir": str(d),
+        "blobs_dir": str(ollama_models.blobs_dir()),
+        "free_disk_gb": ollama_models.free_disk_gb(d),
+    }
 
 
 # ─── GitHub device-code auth ────────────────────────────────────────────────

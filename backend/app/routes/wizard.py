@@ -11,7 +11,7 @@ from pydantic import BaseModel
 from ..wizard import state
 from ..wizard.dependencies import check_all_dict
 from ..wizard.hardware import probe, probe_dict
-from ..wizard.recommender import recommend_model
+from ..wizard.recommender import build_catalog, recommend_model
 
 router = APIRouter(prefix="/wizard", tags=["wizard"])
 
@@ -31,13 +31,21 @@ def check_deps() -> dict:
 
 @router.get("/recommend")
 def recommend() -> dict:
-    """Step 2: pick the best Qwen2.5-Coder variant for this hardware."""
+    """Legacy single-pick — kept because the launch step's smoke-test logic
+    still calls it. New flows should use `/wizard/models/catalog`."""
     hw = probe()
     rec = recommend_model(hw)
     return {
         "hardware": probe_dict(),
         "recommendation": asdict(rec),
     }
+
+
+@router.get("/models/catalog")
+def models_catalog() -> dict:
+    """Step 02: every Qwen variant with stats sized for this user's machine,
+    plus which one is recommended. The renderer renders one card per option."""
+    return build_catalog(probe())
 
 
 class CompleteBody(BaseModel):

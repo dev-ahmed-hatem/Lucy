@@ -80,16 +80,25 @@ export function Loading({ label }: { label: string }) {
 }
 
 export function BackendError({ msg }: { msg: string }) {
+  // Distinguish a transport failure ("Failed to fetch") from a server-returned
+  // error like 404/500 ("123 Some Status: ..."). They need different fixes.
+  const is4xx5xx = /^\d{3}\s/.test(msg);
+  const title = is4xx5xx ? "Lucy's backend returned an error" : "Can't reach Lucy's backend";
+  const hint = is4xx5xx
+    ? <>
+        The sidecar is running but didn't recognise this request. If you just pulled new code, <strong>restart the backend terminal</strong> — uvicorn doesn't always reload newly-added route files.
+      </>
+    : <>
+        The Python sidecar isn't answering on <code className="font-mono text-zinc-300">localhost:8765</code>. Start it with <code className="font-mono text-zinc-300">npm run dev:backend</code>.
+      </>;
+
   return (
     <div className="glass p-6 max-w-xl border-rose-500/20 bg-rose-500/[0.04] animate-fade-in">
       <div className="flex items-start gap-3">
         <AlertIcon size={20} className="text-rose-300 mt-0.5 shrink-0" />
         <div>
-          <div className="font-medium text-rose-100">Can't reach Lucy's backend</div>
-          <p className="text-sm text-zinc-400 mt-1">
-            The Python sidecar isn't responding on <code className="font-mono text-zinc-300">localhost:8765</code>. Start it
-            with <code className="font-mono text-zinc-300">npm run dev:backend</code>.
-          </p>
+          <div className="font-medium text-rose-100">{title}</div>
+          <p className="text-sm text-zinc-400 mt-1">{hint}</p>
           <pre className="mt-3 text-[11px] text-zinc-500 whitespace-pre-wrap font-mono">{msg}</pre>
         </div>
       </div>
