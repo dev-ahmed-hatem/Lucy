@@ -56,13 +56,21 @@ PROVIDERS: dict[str, ProviderConfig] = {
         display_name="Groq",
         base_url="https://api.groq.com/openai/v1",
         api_key_env="GROQ_API_KEY",
-        default_model="qwen-2.5-coder-32b",
+        # NOTE: Groq's catalog turns over — qwen-2.5-coder-32b was decommissioned
+        # in early 2026. If Lucy starts returning `model_decommissioned` 400s,
+        # check the live list at https://console.groq.com/docs/models and update
+        # here. The default below is intentionally the most stable long-running
+        # model on Groq's free tier.
+        default_model="llama-3.3-70b-versatile",
         free_models=(
-            "qwen-2.5-coder-32b",
             "llama-3.3-70b-versatile",
             "llama-3.1-8b-instant",
+            "qwen/qwen3-32b",          # may or may not be live in your region — verify in Groq console
+            "openai/gpt-oss-120b",     # newer, strong on code; verify availability
+            "deepseek-r1-distill-llama-70b",
         ),
-        notes="Free tier. Extremely fast (200+ tok/s). Rate-limited per minute and per day.",
+        notes="Free tier. Extremely fast (200+ tok/s). Rate-limited per minute and per day. "
+              "Models change — confirm availability at console.groq.com/docs/models.",
     ),
     "gemini": ProviderConfig(
         id="gemini",

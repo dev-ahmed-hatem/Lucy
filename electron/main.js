@@ -23,7 +23,7 @@ let mainWindow = null;
 let splashWindow = null;
 let backendProcess = null;
 
-const MIN_SPLASH_MS = 3000;   // never flash shorter than this — even if the backend is already up
+const MIN_SPLASH_MS = 2200;   // never flash shorter than this — even if the backend is already up
 const MAX_BACKEND_WAIT_MS = 8000;  // open the main window after this regardless
 
 function spawnBackend() {
