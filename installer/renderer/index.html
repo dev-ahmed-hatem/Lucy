@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lucy Setup</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <!-- ───────────── Window chrome: draggable strip + close button ───────────── -->
+  <header class="titlebar">
+    <div class="titlebar-drag"></div>
+    <button class="titlebar-close" id="btn-close" aria-label="Close" title="Close">
+      <svg viewBox="0 0 10 10" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round">
+        <line x1="2" y1="2" x2="8" y2="8" />
+        <line x1="8" y1="2" x2="2" y2="8" />
+      </svg>
+    </button>
+  </header>
+
+  <!-- ───────────── Stage: 5 screens, only one visible at a time ───────────── -->
+  <main class="stage">
+    <!-- Welcome -->
+    <section class="screen welcome active" data-screen="welcome">
+      <div class="orb-wrap">
+        <svg viewBox="0 0 64 64" fill="none" class="orb">
+          <defs>
+            <radialGradient id="lm-core" cx="35%" cy="28%" r="78%">
+              <stop offset="0%"  stop-color="#2D0B5C"/>
+              <stop offset="20%" stop-color="#1A0731"/>
+              <stop offset="55%" stop-color="#0A0414"/>
+              <stop offset="90%" stop-color="#050208"/>
+              <stop offset="100%" stop-color="#000000"/>
+            </radialGradient>
+            <radialGradient id="lm-pupil" cx="33%" cy="26%" r="14%">
+              <stop offset="0%"  stop-color="#FBA8D9" stop-opacity="0.95"/>
+              <stop offset="30%" stop-color="#F472B6" stop-opacity="0.75"/>
+              <stop offset="65%" stop-color="#A21CAF" stop-opacity="0.35"/>
+              <stop offset="100%" stop-color="#A21CAF" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="lm-rim" cx="50%" cy="50%" r="50%">
+              <stop offset="86%" stop-color="#A855F7" stop-opacity="0"/>
+              <stop offset="96%" stop-color="#A855F7" stop-opacity="0.55"/>
+              <stop offset="99%" stop-color="#C084FC" stop-opacity="0.85"/>
+              <stop offset="100%" stop-color="#7C3AED" stop-opacity="0.2"/>
+            </radialGradient>
+            <radialGradient id="lm-aura" cx="50%" cy="50%" r="50%">
+              <stop offset="55%" stop-color="#9333EA" stop-opacity="0.10"/>
+              <stop offset="100%" stop-color="#9333EA" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="lm-spec" cx="30%" cy="18%" r="28%">
+              <stop offset="0%"  stop-color="#FFFFFF" stop-opacity="0.22"/>
+              <stop offset="70%" stop-color="#FFFFFF" stop-opacity="0.04"/>
+              <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <circle cx="32" cy="32" r="32" fill="url(#lm-aura)"/>
+          <circle cx="32" cy="32" r="26" fill="url(#lm-core)"/>
+          <circle cx="32" cy="32" r="26" fill="url(#lm-pupil)"/>
+          <circle cx="32" cy="32" r="26" fill="url(#lm-rim)"/>
+          <ellipse cx="22" cy="18" rx="9" ry="5" transform="rotate(-22 22 18)" fill="url(#lm-spec)"/>
+          <circle cx="44" cy="44" r="1" fill="#FFFFFF" opacity="0.18"/>
+        </svg>
+      </div>
+      <h1 class="brand">lucy</h1>
+      <p class="tagline">LOCAL · CODING · AGENT</p>
+      <p class="version" id="welcome-version">Version …</p>
+      <div class="actions">
+        <button class="btn-primary" id="btn-to-location">Install Lucy</button>
+      </div>
+    </section>
+
+    <!-- Install location -->
+    <section class="screen" data-screen="location">
+      <h2>Where should Lucy live?</h2>
+      <p class="subtle">Default location is fine for most people. You can pick anywhere with a few hundred MB free.</p>
+
+      <div class="path-row">
+        <input type="text" id="install-dir" placeholder="C:\Users\You\AppData\Local\Programs\Lucy" />
+        <button class="btn-ghost" id="btn-browse">Browse…</button>
+      </div>
+      <p class="disk-info" id="disk-info"></p>
+
+      <div class="checks">
+        <label class="check"><input type="checkbox" id="chk-desktop" checked /> Create desktop shortcut</label>
+        <label class="check"><input type="checkbox" id="chk-path" checked /> Add <code>lucy</code> CLI to PATH</label>
+      </div>
+
+      <div class="actions">
+        <button class="btn-ghost" id="btn-back-to-welcome">Back</button>
+        <button class="btn-primary" id="btn-install">Install</button>
+      </div>
+    </section>
+
+    <!-- Installing -->
+    <section class="screen" data-screen="installing">
+      <h2 id="progress-title">Installing Lucy…</h2>
+      <p class="subtle" id="progress-status">Starting…</p>
+
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+      <p class="progress-pct" id="progress-pct">0%</p>
+    </section>
+
+    <!-- Done -->
+    <section class="screen" data-screen="done">
+      <div class="orb-wrap small">
+        <svg viewBox="0 0 64 64" fill="none" class="orb">
+          <defs>
+            <radialGradient id="d-core" cx="35%" cy="28%" r="78%">
+              <stop offset="0%"  stop-color="#2D0B5C"/>
+              <stop offset="20%" stop-color="#1A0731"/>
+              <stop offset="55%" stop-color="#0A0414"/>
+              <stop offset="90%" stop-color="#050208"/>
+              <stop offset="100%" stop-color="#000000"/>
+            </radialGradient>
+            <radialGradient id="d-pupil" cx="33%" cy="26%" r="14%">
+              <stop offset="0%"  stop-color="#FBA8D9" stop-opacity="0.95"/>
+              <stop offset="30%" stop-color="#F472B6" stop-opacity="0.75"/>
+              <stop offset="65%" stop-color="#A21CAF" stop-opacity="0.35"/>
+              <stop offset="100%" stop-color="#A21CAF" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="d-rim" cx="50%" cy="50%" r="50%">
+              <stop offset="86%" stop-color="#A855F7" stop-opacity="0"/>
+              <stop offset="96%" stop-color="#A855F7" stop-opacity="0.55"/>
+              <stop offset="99%" stop-color="#C084FC" stop-opacity="0.85"/>
+              <stop offset="100%" stop-color="#7C3AED" stop-opacity="0.2"/>
+            </radialGradient>
+          </defs>
+          <circle cx="32" cy="32" r="26" fill="url(#d-core)"/>
+          <circle cx="32" cy="32" r="26" fill="url(#d-pupil)"/>
+          <circle cx="32" cy="32" r="26" fill="url(#d-rim)"/>
+        </svg>
+      </div>
+      <h2>Lucy is ready.</h2>
+      <p class="subtle">She's installed and waiting. First launch starts the setup wizard — it'll install the inference engine and pull her model.</p>
+      <label class="check center"><input type="checkbox" id="chk-launch" checked /> Launch Lucy now</label>
+      <div class="actions">
+        <button class="btn-primary" id="btn-finish">Finish</button>
+      </div>
+    </section>
+
+    <!-- Error -->
+    <section class="screen" data-screen="error">
+      <h2 class="err-title">Something went wrong.</h2>
+      <pre class="error-body" id="error-body"></pre>
+      <div class="actions">
+        <button class="btn-ghost" id="btn-back-to-location-from-error">Back</button>
+        <button class="btn-primary" id="btn-retry">Retry</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="./app.js"></script>
+</body>
+</html>

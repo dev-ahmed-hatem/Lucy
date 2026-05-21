@@ -1,0 +1,11 @@
+node_modules
+.next
+out
+*.log
+.env*.local
+next-env.d.ts
+
+# Installer artifact lives outside git; copied into public/downloads at build time
+public/downloads/*.exe
+public/downloads/*.dmg
+public/downloads/*.AppImage

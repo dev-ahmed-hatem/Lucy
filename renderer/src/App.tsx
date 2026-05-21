@@ -108,12 +108,14 @@ export function App() {
 
         {/* Footer status */}
         <div className="px-6 py-4 border-t border-white/[0.06]">
-          <div className="flex items-center gap-2 text-[11px] text-zinc-500">
+          <div className="flex items-center gap-2 text-[12px] text-zinc-500">
             <span className="dot bg-emerald-400" />
             <span className="font-mono">localhost:8765</span>
           </div>
-          <div className="mt-1 text-[10px] text-zinc-600">
-            Lucy v0.0.1 · local-first
+          <div className="mt-1 text-[11px] text-zinc-600">
+            Lucy v0.0.1  
+            <span className='mx-3'>·</span>
+            Built by: <a href="https://www.linkedin.com/in/dev-ahmed-hatem/" className='hover:text-white/60 transition-all'>Dev Ahmed Helal</a>
           </div>
         </div>
       </aside>

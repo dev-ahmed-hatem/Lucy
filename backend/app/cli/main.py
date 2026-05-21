@@ -29,6 +29,7 @@ from ..agent import session as sessions
 from ..agent.session import Session
 from ..llm.providers import PROVIDERS
 from ..persona import NAME, SHORT_TAGLINE
+from ..wizard import ollama_install, state as wizard_state
 from ..wizard.api_keys import get_key
 from .approval import prompt_for_approval
 from .render import render_event
@@ -99,6 +100,16 @@ async def _run(args: argparse.Namespace) -> int:
 
     provider_id = _resolve_provider(args)
     model = args.model or os.environ.get("LUCY_MODEL")
+
+    # Wizard guard — if the user installed Lucy but hasn't finished the
+    # onboarding wizard (no Ollama yet, no API keys), don't drop them into
+    # a session that's going to fail with confusing httpx errors.
+    if not wizard_state.is_complete() and provider_id == "ollama" and not ollama_install.is_ollama_installed():
+        console.print(
+            "[yellow]Lucy isn't set up yet.[/] Open Lucy from the Start menu and finish the wizard "
+            "(it installs Ollama and pulls a model). Then come back to the terminal."
+        )
+        return 2
 
     # Fail-fast if the chosen provider needs a key we don't have
     err = _check_provider_ready(provider_id)

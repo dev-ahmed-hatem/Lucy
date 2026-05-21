@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client';
 import { HashRouter, Route, Routes, Navigate } from 'react-router-dom';
 
 import { App } from './App';
+import { BootGate } from './components/BootGate';
 import { WizardProbe } from './pages/WizardProbe';
 import { WizardDeps } from './pages/WizardDeps';
 import { WizardRecommend } from './pages/WizardRecommend';
@@ -19,6 +20,7 @@ import './styles.css';
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <HashRouter>
+      <BootGate>
       <Routes>
         <Route element={<App />}>
           <Route index element={<Navigate to="/wizard/probe" replace />} />
@@ -34,6 +36,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
           <Route path="/settings"         element={<Settings />} />
         </Route>
       </Routes>
+      </BootGate>
     </HashRouter>
   </React.StrictMode>,
 );

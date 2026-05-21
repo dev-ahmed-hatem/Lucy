@@ -23,28 +23,41 @@ let mainWindow = null;
 let splashWindow = null;
 let backendProcess = null;
 
-const MIN_SPLASH_MS = 2200;   // never flash shorter than this — even if the backend is already up
+const MIN_SPLASH_MS = 1200;   // never flash shorter than this — even if the backend is already up
 const MAX_BACKEND_WAIT_MS = 8000;  // open the main window after this regardless
 
 function spawnBackend() {
-  const cwd = isDev
-    ? path.resolve(__dirname, '..', 'backend')
-    : path.join(process.resourcesPath, 'backend');
+  let cmd, args, cwd;
 
-  const pythonCmd = process.env.LUCY_PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
-  const args = [
-    '-m', 'uvicorn',
-    'app.main:app',
-    '--host', '127.0.0.1',
-    '--port', String(BACKEND_PORT),
-  ];
-  if (isDev) args.push('--reload');
+  if (isDev) {
+    // Dev: run uvicorn against the local venv with hot-reload
+    cwd = path.resolve(__dirname, '..', 'backend');
+    cmd = process.env.LUCY_PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
+    args = [
+      '-m', 'uvicorn',
+      'app.main:app',
+      '--host', '127.0.0.1',
+      '--port', String(BACKEND_PORT),
+      '--reload',
+    ];
+  } else {
+    // Packaged: run the PyInstaller-frozen exe shipped under extraResources
+    const exeName = process.platform === 'win32' ? 'lucy-backend.exe' : 'lucy-backend';
+    cmd = path.join(process.resourcesPath, 'backend', exeName);
+    args = [];
+    cwd = path.dirname(cmd);
+  }
 
-  console.log(`[lucy] spawning backend: ${pythonCmd} ${args.join(' ')} (cwd=${cwd})`);
-  backendProcess = spawn(pythonCmd, args, {
+  console.log(`[lucy] spawning backend: ${cmd} ${args.join(' ')} (cwd=${cwd})`);
+  backendProcess = spawn(cmd, args, {
     cwd,
-    env: { ...process.env, PYTHONUNBUFFERED: '1' },
+    env: {
+      ...process.env,
+      PYTHONUNBUFFERED: '1',
+      LUCY_BACKEND_PORT: String(BACKEND_PORT),
+    },
     stdio: 'inherit',
+    windowsHide: true,    // belt-and-suspenders: even if the exe wasn't built with console=False, no flash
   });
 
   backendProcess.on('exit', (code, signal) => {
@@ -94,7 +107,12 @@ async function createSplash() {
     },
   });
   splashWindow.setMenu(null);
-  await splashWindow.loadFile(path.join(__dirname, '..', 'renderer', 'public', 'splash.html'));
+  // In dev, Vite serves `public/*` directly; in packaged builds it's been
+  // copied to `dist/*`. Load from wherever the file actually exists.
+  const splashHtml = isDev
+    ? path.join(__dirname, '..', 'renderer', 'public', 'splash.html')
+    : path.join(__dirname, '..', 'renderer', 'dist', 'splash.html');
+  await splashWindow.loadFile(splashHtml);
   splashWindow.show();
   return splashWindow;
 }

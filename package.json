@@ -2,44 +2,70 @@
   "name": "lucy",
   "version": "0.0.1",
   "private": true,
-  "description": "Lucy — a local-first desktop AI coding agent. Forks OpenHands runtime, ships a one-tool onboarding wizard, runs Qwen2.5-Coder via Ollama.",
+  "description": "Lucy — a local-first desktop AI coding agent. One-tool wizard, Qwen2.5-Coder via Ollama, free-API Power Mode.",
   "main": "electron/main.js",
   "scripts": {
     "dev:renderer": "npm --prefix renderer run dev",
     "dev:backend": "python -m uvicorn app.main:app --reload --port 8765 --app-dir backend",
     "dev:electron": "electron .",
     "dev": "concurrently -k -n backend,renderer,electron -c blue,green,magenta \"npm:dev:backend\" \"npm:dev:renderer\" \"npm:dev:electron\"",
+    "build:icons": "node build/make-icons.mjs",
+    "build:backend": "cd backend && python ../build/run-pyinstaller.py --clean --noconfirm lucy-backend.spec && python ../build/run-pyinstaller.py --clean --noconfirm lucy-cli.spec",
     "build:renderer": "npm --prefix renderer run build",
-    "build:electron": "electron-builder",
-    "build": "npm run build:renderer && npm run build:electron"
+    "build:lucy-dir": "electron-builder --dir",
+    "build:zip-lucy": "node build/zip-lucy.mjs",
+    "build:installer": "npm --prefix installer run build",
+    "build": "npm run build:icons && npm run build:backend && npm run build:renderer && npm run build:lucy-dir && npm run build:zip-lucy && npm run build:installer"
   },
   "devDependencies": {
+    "adm-zip": "^0.5.17",
     "concurrently": "^9.0.0",
     "electron": "^33.0.0",
-    "electron-builder": "^25.0.0"
+    "electron-builder": "^25.0.0",
+    "electron-icon-builder": "^2.0.1",
+    "png-to-ico": "^3.0.1",
+    "sharp": "^0.34.5"
   },
   "build": {
     "appId": "ai.lucy.desktop",
     "productName": "Lucy",
+    "copyright": "Copyright © 2026",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
     "files": [
       "electron/**/*",
       "renderer/dist/**/*",
-      "backend/**/*",
-      "!backend/.venv/**/*",
-      "!backend/__pycache__/**/*"
+      "!**/__pycache__/**",
+      "!**/*.pyc"
     ],
-    "directories": {
-      "output": "release"
-    },
+    "extraResources": [
+      {
+        "from": "backend/dist/lucy-backend.exe",
+        "to": "backend/lucy-backend.exe"
+      },
+      {
+        "from": "backend/dist/lucy.exe",
+        "to": "bin/lucy.exe"
+      },
+      {
+        "from": "build/icons/win/icon.ico",
+        "to": "icon.ico"
+      }
+    ],
     "win": {
-      "target": "nsis"
+      "target": "dir",
+      "icon": "build/icons/win/icon.ico"
     },
     "mac": {
-      "target": "dmg",
-      "category": "public.app-category.developer-tools"
+      "target": "dir",
+      "category": "public.app-category.developer-tools",
+      "icon": "build/icons/mac/icon.png"
     },
     "linux": {
-      "target": "AppImage"
+      "target": "dir",
+      "icon": "build/icons/png/256x256.png"
     }
   }
 }
