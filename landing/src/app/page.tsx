@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Nav } from '@/components/Nav';
+import { LetterIntro } from '@/components/LetterIntro';
 import { Hero } from '@/components/Hero';
 import { TrustStrip } from '@/components/TrustStrip';
 import { FeatureGrid } from '@/components/FeatureGrid';
@@ -23,6 +24,7 @@ export default function HomePage() {
     <>
       <Nav />
       <main>
+        <LetterIntro />
         <Hero />
         <TrustStrip />
         <FeatureGrid />

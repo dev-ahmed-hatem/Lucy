@@ -126,3 +126,218 @@
     @apply py-20 sm:py-28;
   }
 }
+
+/* ── Letter intro splash ──────────────────────────────────────────────────
+   Cinematic reveal:
+     1) Logo orb fades in with a soft halo pulse.
+     2) The L rises in at the viewport centre (opacity / scale / blur clearing).
+     3) "ucy" fades in BEHIND the L (z-ordered below, same centre).
+     4) L slides left, "ucy" slides right — together they form the Lucy wordmark.
+     5) "meet" eyebrow + tagline + feature pills + scroll hint stagger in last.
+   Everything decorative — disabled under prefers-reduced-motion. */
+
+/* Wordmark gradient used by the "ucy" text. Matches the L gradient. */
+.li-wordmark-fill {
+  background: linear-gradient(135deg, #8b5cf6 0%, #d946ef 50%, #ec4899 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 28px rgba(217, 70, 239, 0.22));
+}
+
+/* Stack L on top of "ucy" so the "appears from behind" effect reads. */
+.li-L {
+  position: relative;
+  z-index: 2;
+}
+.li-ucy {
+  position: relative;
+  z-index: 1;
+}
+
+/* === Logo orb ============================================================ */
+@keyframes li-logo-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.92);
+    filter: blur(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+@keyframes li-logo-pulse {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.05); }
+}
+@keyframes li-logo-halo-pulse {
+  0%, 100% { opacity: 0.55; transform: scale(1); }
+  50%      { opacity: 0.85; transform: scale(1.08); }
+}
+@keyframes li-logo-ring-spin {
+  to { transform: rotate(360deg); }
+}
+
+.li-logo {
+  animation: li-logo-rise 1.1s cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: transform, opacity, filter;
+}
+.li-logo-img {
+  animation: li-logo-pulse 5.5s ease-in-out 1.6s infinite;
+  transform-origin: center;
+}
+.li-logo-halo {
+  background: radial-gradient(
+    closest-side,
+    rgba(168, 85, 247, 0.5) 0%,
+    rgba(217, 70, 239, 0.25) 45%,
+    transparent 75%
+  );
+  filter: blur(14px);
+  animation: li-logo-halo-pulse 4.5s ease-in-out 1.6s infinite;
+  transform-origin: center;
+}
+.li-logo-ring {
+  border: 1px dashed rgba(216, 180, 254, 0.35);
+  mask-image: conic-gradient(from 0deg, black 0deg, transparent 90deg, black 180deg, transparent 270deg, black 360deg);
+  -webkit-mask-image: conic-gradient(from 0deg, black 0deg, transparent 90deg, black 180deg, transparent 270deg, black 360deg);
+  animation: li-logo-ring-spin 22s linear infinite;
+  transform-origin: center;
+}
+
+/* === The L (rise → hold at centre → slide left) ========================== */
+@keyframes li-L-show {
+  /* rise in at centre */
+  0% {
+    opacity: 0;
+    transform: translateX(0.68em) translateY(10px) scale(0.94);
+    filter: blur(12px) drop-shadow(0 0 0 rgba(168, 85, 247, 0));
+  }
+  28% {
+    opacity: 1;
+    transform: translateX(0.68em) translateY(0) scale(1);
+    filter: blur(0) drop-shadow(0 0 36px rgba(168, 85, 247, 0.32));
+  }
+  /* hold at centre while "ucy" appears behind */
+  52% {
+    opacity: 1;
+    transform: translateX(0em) translateY(0) scale(1);
+    filter: blur(0) drop-shadow(0 0 36px rgba(168, 85, 247, 0.32));
+  }
+  /* slide left into final wordmark position */
+  100% {
+    opacity: 1;
+    transform: translateX(0) translateY(0) scale(1);
+    filter: blur(0) drop-shadow(0 0 28px rgba(168, 85, 247, 0.22));
+  }
+}
+
+@keyframes li-L-glow-loop {
+  0%, 100% { filter: drop-shadow(0 0 24px rgba(168, 85, 247, 0.22)); }
+  50%      { filter: drop-shadow(0 0 44px rgba(217, 70, 239, 0.34)); }
+}
+
+.li-L {
+  animation:
+    li-L-show 3.4s cubic-bezier(0.16, 1, 0.3, 1) both,
+    li-L-glow-loop 7s ease-in-out 2.6s infinite;
+  will-change: transform, opacity, filter;
+}
+
+/* L sheen sweep — once, after the L has settled at centre */
+@keyframes li-L-sheen-sweep {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(320px); }
+}
+.li-L-sheen {
+  transform: translateX(0);
+  animation: li-L-sheen-sweep 2.4s cubic-bezier(0.45, 0.05, 0.25, 1) 1.4s 1 forwards;
+  transform-box: fill-box;
+}
+
+/* === The "ucy" (hidden → fade in behind L → slide right) ================ */
+@keyframes li-ucy-show {
+  /* invisible while L rises */
+  0%, 44% {
+    opacity: 0;
+    transform: translateX(-0.32em);
+  }
+  /* fade in BEHIND the L (still overlapping at centre) */
+  64% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  /* slide right into final wordmark position */
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes li-ucy-glow-loop {
+  0%, 100% { filter: drop-shadow(0 0 22px rgba(217, 70, 239, 0.18)); }
+  50%      { filter: drop-shadow(0 0 40px rgba(236, 72, 153, 0.30)); }
+}
+
+.li-ucy {
+  animation:
+    li-ucy-show 3.4s cubic-bezier(0.16, 1, 0.3, 1) both,
+    li-ucy-glow-loop 7s ease-in-out 3.6s infinite;
+  will-change: transform, opacity, filter;
+}
+
+/* === Eyebrow / tagline / pills / scroll hint stagger in after the split === */
+@keyframes li-rise-fade {
+  0%   { opacity: 0; transform: translateY(8px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+.li-meet    { animation: li-rise-fade 1s cubic-bezier(0.16, 1, 0.3, 1) 3.4s both; }
+.li-tagline { animation: li-rise-fade 1s cubic-bezier(0.16, 1, 0.3, 1) 3.6s both; }
+.li-pills   { animation: li-rise-fade 1s cubic-bezier(0.16, 1, 0.3, 1) 3.85s both; }
+
+/* Scroll-hint: rises in last, then gently bobs forever. */
+@keyframes letter-hint-rise {
+  0%, 60% {
+    opacity: 0;
+    transform: translate(-50%, 6px);
+  }
+  100% {
+    opacity: 0.65;
+    transform: translate(-50%, 0);
+  }
+}
+@keyframes letter-hint-bob {
+  0%, 100% { transform: translate(-50%, 0); }
+  50%      { transform: translate(-50%, 5px); }
+}
+.letter-l-hint {
+  animation:
+    letter-hint-rise 1.4s cubic-bezier(0.16, 1, 0.3, 1) 4.1s both,
+    letter-hint-bob 2.6s ease-in-out 5.5s infinite;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .li-logo,
+  .li-logo-img,
+  .li-logo-halo,
+  .li-logo-ring,
+  .li-L,
+  .li-L-sheen,
+  .li-ucy,
+  .li-meet,
+  .li-tagline,
+  .li-pills,
+  .letter-l-hint {
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+    filter: none !important;
+  }
+  .li-L-sheen { display: none; }
+  .li-logo-halo { opacity: 0.55; }
+  .letter-l-hint { opacity: 0.6; transform: translateX(-50%) !important; }
+}
