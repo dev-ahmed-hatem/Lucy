@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 96" role="img" aria-label="Lucy">
+  <defs>
+    <!-- Re-declare the mark's gradients with prefixed IDs so this file is self-contained -->
+    <radialGradient id="lk-core" cx="35%" cy="28%" r="78%">
+      <stop offset="0%"   stop-color="#FDF2F8"/>
+      <stop offset="14%"  stop-color="#FBCFE8"/>
+      <stop offset="42%"  stop-color="#E879F9"/>
+      <stop offset="72%"  stop-color="#A855F7"/>
+      <stop offset="92%"  stop-color="#6D28D9"/>
+      <stop offset="100%" stop-color="#3B0764"/>
+    </radialGradient>
+    <radialGradient id="lk-spec" cx="30%" cy="22%" r="40%">
+      <stop offset="0%"   stop-color="#FFFFFF" stop-opacity="0.95"/>
+      <stop offset="35%"  stop-color="#FFFFFF" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="lk-rim" cx="50%" cy="50%" r="50%">
+      <stop offset="85%"  stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="97%"  stop-color="#FFFFFF" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="lk-aura" cx="50%" cy="50%" r="50%">
+      <stop offset="50%"  stop-color="#D946EF" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#D946EF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="lk-l" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%"   stop-color="#FFFFFF" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.35"/>
+    </linearGradient>
+    <linearGradient id="lk-wm" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%"   stop-color="#FBCFE8"/>
+      <stop offset="50%"  stop-color="#D946EF"/>
+      <stop offset="100%" stop-color="#7C3AED"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Mark, drawn at 64×64 inside the lockup -->
+  <g transform="translate(8 16)">
+    <circle cx="32" cy="32" r="32" fill="url(#lk-aura)"/>
+    <circle cx="32" cy="32" r="26" fill="url(#lk-core)"/>
+    <path d="M 24 18 L 24 42 L 40 42" stroke="url(#lk-l)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.5"/>
+    <circle cx="32" cy="32" r="26" fill="url(#lk-rim)"/>
+    <ellipse cx="22" cy="20" rx="11" ry="7" transform="rotate(-22 22 20)" fill="url(#lk-spec)"/>
+    <circle cx="44" cy="44" r="1.4" fill="#FFFFFF" opacity="0.45"/>
+  </g>
+
+  <!-- Wordmark, baseline-aligned with the mark -->
+  <text
+    x="92"
+    y="64"
+    font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif"
+    font-weight="600"
+    font-size="56"
+    letter-spacing="-2"
+    fill="url(#lk-wm)"
+  >lucy</text>
+
+  <!-- Tagline -->
+  <text
+    x="93"
+    y="84"
+    font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif"
+    font-weight="500"
+    font-size="11"
+    letter-spacing="2.6"
+    fill="#A1A1AA"
+  >LOCAL · CODING · AGENT</text>
+</svg>

@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Lucy">
+  <defs>
+    <!-- Main pearl-orb gradient: cream highlight → pink shimmer → fuchsia → deep violet rim -->
+    <radialGradient id="lm-core" cx="35%" cy="28%" r="78%">
+      <stop offset="0%"   stop-color="#FDF2F8"/>
+      <stop offset="14%"  stop-color="#FBCFE8"/>
+      <stop offset="42%"  stop-color="#E879F9"/>
+      <stop offset="72%"  stop-color="#A855F7"/>
+      <stop offset="92%"  stop-color="#6D28D9"/>
+      <stop offset="100%" stop-color="#3B0764"/>
+    </radialGradient>
+
+    <!-- Specular highlight (upper-left, like a real light source) -->
+    <radialGradient id="lm-spec" cx="30%" cy="22%" r="40%">
+      <stop offset="0%"   stop-color="#FFFFFF" stop-opacity="0.95"/>
+      <stop offset="35%"  stop-color="#FFFFFF" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Soft rim light at the edge -->
+    <radialGradient id="lm-rim" cx="50%" cy="50%" r="50%">
+      <stop offset="85%"  stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="97%"  stop-color="#FFFFFF" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Ambient outer glow -->
+    <radialGradient id="lm-aura" cx="50%" cy="50%" r="50%">
+      <stop offset="50%"  stop-color="#D946EF" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#D946EF" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Inner L mark (visible at large sizes, blends as ambient light at small) -->
+    <linearGradient id="lm-l" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%"   stop-color="#FFFFFF" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.35"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Aura -->
+  <circle cx="32" cy="32" r="32" fill="url(#lm-aura)"/>
+
+  <!-- Main orb -->
+  <circle cx="32" cy="32" r="26" fill="url(#lm-core)"/>
+
+  <!-- Inner L mark, subtle -->
+  <path d="M 24 18 L 24 42 L 40 42" stroke="url(#lm-l)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.5"/>
+
+  <!-- Rim light -->
+  <circle cx="32" cy="32" r="26" fill="url(#lm-rim)"/>
+
+  <!-- Specular highlight (the "wet sphere" shine) -->
+  <ellipse cx="22" cy="20" rx="11" ry="7" transform="rotate(-22 22 20)" fill="url(#lm-spec)"/>
+
+  <!-- Tiny counter-highlight (catch-light at bottom-right for depth) -->
+  <circle cx="44" cy="44" r="1.4" fill="#FFFFFF" opacity="0.45"/>
+</svg>
