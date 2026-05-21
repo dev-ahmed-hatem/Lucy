@@ -4,6 +4,7 @@ import {
   SparkleIcon,
   ChatIcon,
   PackageIcon,
+  SettingsIcon,
   LucyMark,
 } from './icons';
 
@@ -90,8 +91,19 @@ export function App() {
           })}
         </SidebarSection>
 
+        {/* Settings button (bottom, distinct from setup steps) */}
+        <div className="mt-auto px-3 pt-4 pb-2 border-t border-white/[0.04]">
+          <NavLink
+            to="/settings"
+            className={`step-pip ${loc.pathname.startsWith('/settings') ? 'step-pip-active' : 'step-pip-idle'}`}
+          >
+            <SettingsIcon size={16} />
+            <span className="flex-1">Settings</span>
+          </NavLink>
+        </div>
+
         {/* Footer status */}
-        <div className="mt-auto px-6 py-5 border-t border-white/[0.06]">
+        <div className="px-6 py-4 border-t border-white/[0.06]">
           <div className="flex items-center gap-2 text-[11px] text-zinc-500">
             <span className="dot bg-emerald-400" />
             <span className="font-mono">localhost:8765</span>

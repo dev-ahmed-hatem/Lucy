@@ -1,6 +1,9 @@
 declare global {
   interface Window {
-    lucy?: { backendUrl: string };
+    lucy?: {
+      backendUrl: string;
+      pickFolder?: (opts?: { title?: string; defaultPath?: string }) => Promise<string | null>;
+    };
   }
 }
 

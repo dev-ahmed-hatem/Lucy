@@ -26,18 +26,11 @@ OLLAMA_BASE = os.environ.get("OLLAMA_HOST", "http://localhost:11434").rstrip("/"
 def models_dir() -> Path:
     """Where Ollama keeps its manifests + blobs.
 
-    Honor the OLLAMA_MODELS env var if set (some users put models on a second
-    drive); otherwise fall back to the platform default.
+    Precedence: Lucy settings.json override → OLLAMA_MODELS env → platform default.
+    The wizard's Settings page sets the override + the env var atomically.
     """
-    explicit = os.environ.get("OLLAMA_MODELS")
-    if explicit:
-        return Path(explicit).expanduser().resolve()
-    sys = platform.system()
-    if sys == "Windows":
-        home = Path(os.environ.get("USERPROFILE") or Path.home())
-        return home / ".ollama" / "models"
-    # macOS + Linux + everything else
-    return Path.home() / ".ollama" / "models"
+    from . import settings  # local import — avoid a circular at module load
+    return settings.effective_models_dir()
 
 
 def blobs_dir() -> Path:

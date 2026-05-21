@@ -12,6 +12,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from .routes.agent import router as agent_router
 from .routes.chat import router as chat_router
 from .routes.install import router as install_router
+from .routes.settings import router as settings_router
 from .routes.wizard import router as wizard_router
 
 app = FastAPI(
@@ -32,6 +33,7 @@ app.add_middleware(
 
 app.include_router(wizard_router)
 app.include_router(install_router)
+app.include_router(settings_router)
 app.include_router(chat_router)
 app.include_router(agent_router)
 

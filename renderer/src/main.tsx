@@ -12,6 +12,7 @@ import { WizardGitHub } from './pages/WizardGitHub';
 import { WizardApiKeys } from './pages/WizardApiKeys';
 import { WizardLaunch } from './pages/WizardLaunch';
 import { Chat } from './pages/Chat';
+import { Settings } from './pages/Settings';
 
 import './styles.css';
 
@@ -30,6 +31,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
           <Route path="/wizard/launch"    element={<WizardLaunch />} />
           <Route path="/wizard/deps"      element={<WizardDeps />} />
           <Route path="/chat"             element={<Chat />} />
+          <Route path="/settings"         element={<Settings />} />
         </Route>
       </Routes>
     </HashRouter>

@@ -232,6 +232,12 @@ function StorageStrip({ state }: { state: InstallStateResp }) {
             {partialMB} MB already cached — Resume picks up from there
           </div>
         )}
+        <Link
+          to="/settings"
+          className="inline-block mt-1.5 text-[11px] text-violet-300 hover:text-violet-200 transition-colors"
+        >
+          Change location →
+        </Link>
       </div>
       <div className="text-right shrink-0">
         <div className="text-[11px] uppercase tracking-[0.22em] text-zinc-500 mb-1">Will install to</div>

@@ -90,12 +90,17 @@ def _spec() -> OllamaInstallerSpec:
     return s
 
 
+def _installer_dir() -> Path:
+    from . import settings  # local import — avoid circular at load
+    return settings.effective_installer_dir()
+
+
 def _partial_path() -> Path:
-    return Path(tempfile.gettempdir()) / f"lucy-{_spec().filename}.partial"
+    return _installer_dir() / f"lucy-{_spec().filename}.partial"
 
 
 def _final_path() -> Path:
-    return Path(tempfile.gettempdir()) / f"lucy-{_spec().filename}"
+    return _installer_dir() / f"lucy-{_spec().filename}"
 
 
 def _complete_marker() -> Path:

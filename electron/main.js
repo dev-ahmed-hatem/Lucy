@@ -7,7 +7,7 @@
 //      In production, load the built renderer from disk.
 //   4. Cleanly terminate the Python sidecar on app quit.
 
-const { app, BrowserWindow, shell } = require('electron');
+const { app, BrowserWindow, dialog, ipcMain, shell } = require('electron');
 const { spawn } = require('node:child_process');
 const path = require('node:path');
 const http = require('node:http');
@@ -95,6 +95,20 @@ async function createWindow() {
     await mainWindow.loadFile(path.join(__dirname, '..', 'renderer', 'dist', 'index.html'));
   }
 }
+
+// ── IPC: native folder picker ──────────────────────────────────────────────
+// The renderer's Settings page calls window.lucy.pickFolder() to open a real
+// OS folder dialog. We return the chosen path string, or null on cancel.
+ipcMain.handle('lucy:pick-folder', async (_evt, opts) => {
+  const { title, defaultPath } = opts || {};
+  const result = await dialog.showOpenDialog(mainWindow || undefined, {
+    title: title || 'Choose a folder',
+    defaultPath: defaultPath || undefined,
+    properties: ['openDirectory', 'createDirectory'],
+  });
+  if (result.canceled || !result.filePaths?.length) return null;
+  return result.filePaths[0];
+});
 
 app.whenReady().then(async () => {
   spawnBackend();

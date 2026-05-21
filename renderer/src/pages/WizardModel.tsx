@@ -142,6 +142,12 @@ export function WizardModel() {
                   {storage.free_disk_gb} GB free on this volume
                 </div>
               )}
+              <Link
+                to="/settings"
+                className="inline-block mt-1.5 text-[11px] text-violet-300 hover:text-violet-200 transition-colors"
+              >
+                Change location →
+              </Link>
             </div>
           )}
         </div>
