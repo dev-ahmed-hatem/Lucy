@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Lucy</title>
+  <style>
+    :root { color-scheme: dark; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: transparent;       /* Electron window is transparent */
+      overflow: hidden;
+      font-family: Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    .stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      /* Rounded glass card sits inside the transparent window edges */
+      background:
+        radial-gradient(70% 70% at 22% 28%, rgba(139, 92, 246, 0.16), transparent 70%),
+        radial-gradient(60% 60% at 78% 78%, rgba(236, 72, 153, 0.12), transparent 70%),
+        #07070a;
+      border-radius: 22px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      box-shadow: 0 30px 80px -20px rgba(139, 92, 246, 0.35),
+                  0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+
+      opacity: 0;
+      animation: fade-in 360ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .stage.fade-out {
+      animation: fade-out 280ms ease forwards;
+    }
+
+    @keyframes fade-in {
+      from { opacity: 0; transform: scale(0.985); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+    @keyframes fade-out {
+      from { opacity: 1; }
+      to   { opacity: 0; }
+    }
+
+    .lockup {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+    }
+
+    .orb-wrap {
+      position: relative;
+      width: 116px;
+      height: 116px;
+    }
+
+    .orb-wrap svg {
+      width: 100%;
+      height: 100%;
+      animation: pulse-soft 2.6s ease-in-out infinite;
+    }
+
+    @keyframes pulse-soft {
+      0%, 100% { transform: scale(1);    filter: brightness(1.0); }
+      50%      { transform: scale(0.985); filter: brightness(1.15); }
+    }
+
+    .wordmark {
+      font-size: 36px;
+      font-weight: 600;
+      letter-spacing: -1.2px;
+      background: linear-gradient(135deg, #E9D5FF 0%, #A855F7 45%, #6D28D9 80%, #3B0764 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      line-height: 1;
+    }
+
+    .tagline {
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 3px;
+      color: #71717A;
+      text-transform: uppercase;
+    }
+
+    .status {
+      position: absolute;
+      bottom: 22px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-size: 11px;
+      color: #52525B;
+      font-feature-settings: 'tnum';
+    }
+
+    .status .dot {
+      display: inline-block;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #10b981;
+      margin-right: 6px;
+      vertical-align: middle;
+      animation: pulse-soft 1.6s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body>
+  <div class="stage" id="stage">
+    <div class="lockup">
+      <div class="orb-wrap">
+        <svg viewBox="0 0 64 64" fill="none">
+          <defs>
+            <radialGradient id="sp-core" cx="35%" cy="28%" r="78%">
+              <stop offset="0%"   stop-color="#2D0B5C"/>
+              <stop offset="20%"  stop-color="#1A0731"/>
+              <stop offset="55%"  stop-color="#0A0414"/>
+              <stop offset="90%"  stop-color="#050208"/>
+              <stop offset="100%" stop-color="#000000"/>
+            </radialGradient>
+            <radialGradient id="sp-pupil" cx="33%" cy="26%" r="14%">
+              <stop offset="0%"   stop-color="#FBA8D9" stop-opacity="0.95"/>
+              <stop offset="30%"  stop-color="#F472B6" stop-opacity="0.75"/>
+              <stop offset="65%"  stop-color="#A21CAF" stop-opacity="0.35"/>
+              <stop offset="100%" stop-color="#A21CAF" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="sp-rim" cx="50%" cy="50%" r="50%">
+              <stop offset="86%"  stop-color="#A855F7" stop-opacity="0"/>
+              <stop offset="96%"  stop-color="#A855F7" stop-opacity="0.55"/>
+              <stop offset="99%"  stop-color="#C084FC" stop-opacity="0.85"/>
+              <stop offset="100%" stop-color="#7C3AED" stop-opacity="0.2"/>
+            </radialGradient>
+            <radialGradient id="sp-aura" cx="50%" cy="50%" r="50%">
+              <stop offset="55%"  stop-color="#9333EA" stop-opacity="0.10"/>
+              <stop offset="100%" stop-color="#9333EA" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="sp-spec" cx="30%" cy="18%" r="28%">
+              <stop offset="0%"   stop-color="#FFFFFF" stop-opacity="0.22"/>
+              <stop offset="70%"  stop-color="#FFFFFF" stop-opacity="0.04"/>
+              <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <circle cx="32" cy="32" r="32" fill="url(#sp-aura)"/>
+          <circle cx="32" cy="32" r="26" fill="url(#sp-core)"/>
+          <circle cx="32" cy="32" r="26" fill="url(#sp-pupil)"/>
+          <circle cx="32" cy="32" r="26" fill="url(#sp-rim)"/>
+          <ellipse cx="22" cy="18" rx="9" ry="5" transform="rotate(-22 22 18)" fill="url(#sp-spec)"/>
+          <circle cx="44" cy="44" r="1" fill="#FFFFFF" opacity="0.18"/>
+        </svg>
+      </div>
+      <div>
+        <div class="wordmark">lucy</div>
+        <div class="tagline" style="text-align:center; margin-top: 8px;">Local · Coding · Agent</div>
+      </div>
+    </div>
+    <div class="status">
+      <span class="dot"></span>
+      <span id="status-text">Warming up…</span>
+    </div>
+  </div>
+
+  <script>
+    // Electron tells us to fade out by posting a custom event from the
+    // main process. We expose a global hook the main process can invoke.
+    const stage = document.getElementById('stage');
+    const statusText = document.getElementById('status-text');
+
+    window.lucySplash = {
+      setStatus: (msg) => { if (statusText) statusText.textContent = msg; },
+      fadeOut: () => new Promise((resolve) => {
+        stage.classList.add('fade-out');
+        // Match the CSS fade-out duration (280ms)
+        setTimeout(resolve, 280);
+      }),
+    };
+  </script>
+</body>
+</html>

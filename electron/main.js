@@ -17,7 +17,11 @@ const BACKEND_PORT = 8765;
 const BACKEND_URL = `http://127.0.0.1:${BACKEND_PORT}`;
 
 let mainWindow = null;
+let splashWindow = null;
 let backendProcess = null;
+
+const MIN_SPLASH_MS = 3000;   // never flash shorter than this — even if the backend is already up
+const MAX_BACKEND_WAIT_MS = 8000;  // open the main window after this regardless
 
 function spawnBackend() {
   const cwd = isDev
@@ -68,6 +72,52 @@ async function waitForBackend(timeoutMs = 30000) {
   return false;
 }
 
+async function createSplash() {
+  splashWindow = new BrowserWindow({
+    width: 520,
+    height: 340,
+    frame: false,
+    transparent: true,
+    alwaysOnTop: true,
+    resizable: false,
+    movable: true,
+    skipTaskbar: true,
+    show: false,
+    backgroundColor: '#00000000',
+    hasShadow: false,
+    webPreferences: {
+      contextIsolation: true,
+      nodeIntegration: false,
+    },
+  });
+  splashWindow.setMenu(null);
+  await splashWindow.loadFile(path.join(__dirname, '..', 'renderer', 'public', 'splash.html'));
+  splashWindow.show();
+  return splashWindow;
+}
+
+async function setSplashStatus(text) {
+  if (!splashWindow || splashWindow.isDestroyed()) return;
+  try {
+    await splashWindow.webContents.executeJavaScript(
+      `window.lucySplash && window.lucySplash.setStatus(${JSON.stringify(text)})`,
+      true,
+    );
+  } catch { /* splash may have closed mid-call */ }
+}
+
+async function fadeOutAndCloseSplash() {
+  if (!splashWindow || splashWindow.isDestroyed()) return;
+  try {
+    await splashWindow.webContents.executeJavaScript(
+      'window.lucySplash && window.lucySplash.fadeOut ? window.lucySplash.fadeOut() : null',
+      true,
+    );
+  } catch { /* ignore */ }
+  if (splashWindow && !splashWindow.isDestroyed()) splashWindow.close();
+  splashWindow = null;
+}
+
 async function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1400,
@@ -75,7 +125,8 @@ async function createWindow() {
     minWidth: 1024,
     minHeight: 640,
     title: 'Lucy',
-    backgroundColor: '#0b0f17',
+    backgroundColor: '#07070a',  // matches body bg in styles.css to avoid white flash
+    show: false,                 // wait for ready-to-show so we can cross-fade with splash
     webPreferences: {
       contextIsolation: true,
       nodeIntegration: false,
@@ -88,9 +139,19 @@ async function createWindow() {
     return { action: 'deny' };
   });
 
+  // Reveal the main window only after both the page is renderable AND we've
+  // finished fading the splash out. Avoids the brief white flash that Electron
+  // shows when a window appears before paint.
+  mainWindow.once('ready-to-show', async () => {
+    await fadeOutAndCloseSplash();
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.show();
+      if (isDev) mainWindow.webContents.openDevTools({ mode: 'detach' });
+    }
+  });
+
   if (isDev) {
     await mainWindow.loadURL('http://localhost:5173');
-    mainWindow.webContents.openDevTools({ mode: 'detach' });
   } else {
     await mainWindow.loadFile(path.join(__dirname, '..', 'renderer', 'dist', 'index.html'));
   }
@@ -111,11 +172,26 @@ ipcMain.handle('lucy:pick-folder', async (_evt, opts) => {
 });
 
 app.whenReady().then(async () => {
+  // Splash shows immediately; backend boots in parallel.
+  await createSplash();
   spawnBackend();
-  const up = await waitForBackend();
-  if (!up) {
-    console.error('[lucy] backend did not start within timeout');
+  setSplashStatus('Warming up Lucy…');
+
+  // Wait for the backend to come up AND for the minimum splash display window
+  // to elapse. Whichever takes longer wins. If the backend never answers
+  // within MAX_BACKEND_WAIT_MS, we open the main window anyway — the in-app
+  // BackendError card will explain what's broken.
+  const [backendUp] = await Promise.all([
+    waitForBackend(MAX_BACKEND_WAIT_MS),
+    new Promise((r) => setTimeout(r, MIN_SPLASH_MS)),
+  ]);
+  if (backendUp) {
+    setSplashStatus('Ready');
+  } else {
+    setSplashStatus("Backend didn't answer — opening anyway…");
+    await new Promise((r) => setTimeout(r, 600));
   }
+
   await createWindow();
 
   app.on('activate', () => {

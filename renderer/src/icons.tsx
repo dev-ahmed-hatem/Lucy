@@ -222,56 +222,49 @@ export function FolderOpenIcon({ size, ...rest }: IconProps) {
 }
 
 export function LucyMark({ size = 24, ...rest }: IconProps) {
-  // Premium Lucy mark — pearl orb with a 5-stop gradient (cream highlight →
-  // pink shimmer → fuchsia → deep violet rim), an off-axis specular highlight,
-  // a soft inner L glow that reads as ambient light at small sizes and as a
-  // monogram at large sizes, plus an outer aura. Designed to scale from 16px
-  // (favicon) to 1024px (app icon) without losing legibility.
+  // Lucy mark v2 — "Obsidian Orb." Deep violet inner glow falling to near-black
+  // at the rim, with a small bright fuchsia "consciousness pupil" inside, and
+  // an anodized violet rim light that suggests a glossy black gemstone. Inner
+  // L monogram removed — pure abstract reads more premium. Scales 16→1024px.
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" fill="none" {...rest}>
       <defs>
         <radialGradient id="lucy-core" cx="35%" cy="28%" r="78%">
-          <stop offset="0%"   stopColor="#FDF2F8" />
-          <stop offset="14%"  stopColor="#FBCFE8" />
-          <stop offset="42%"  stopColor="#E879F9" />
-          <stop offset="72%"  stopColor="#A855F7" />
-          <stop offset="92%"  stopColor="#6D28D9" />
-          <stop offset="100%" stopColor="#3B0764" />
+          <stop offset="0%"   stopColor="#2D0B5C" />
+          <stop offset="20%"  stopColor="#1A0731" />
+          <stop offset="55%"  stopColor="#0A0414" />
+          <stop offset="90%"  stopColor="#050208" />
+          <stop offset="100%" stopColor="#000000" />
         </radialGradient>
-        <radialGradient id="lucy-spec" cx="30%" cy="22%" r="40%">
-          <stop offset="0%"   stopColor="#FFFFFF" stopOpacity="0.95" />
-          <stop offset="35%"  stopColor="#FFFFFF" stopOpacity="0.45" />
-          <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+        <radialGradient id="lucy-pupil" cx="33%" cy="26%" r="14%">
+          <stop offset="0%"   stopColor="#FBA8D9" stopOpacity="0.95" />
+          <stop offset="30%"  stopColor="#F472B6" stopOpacity="0.75" />
+          <stop offset="65%"  stopColor="#A21CAF" stopOpacity="0.35" />
+          <stop offset="100%" stopColor="#A21CAF" stopOpacity="0" />
         </radialGradient>
         <radialGradient id="lucy-rim" cx="50%" cy="50%" r="50%">
-          <stop offset="85%"  stopColor="#FFFFFF" stopOpacity="0" />
-          <stop offset="97%"  stopColor="#FFFFFF" stopOpacity="0.18" />
-          <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+          <stop offset="86%"  stopColor="#A855F7" stopOpacity="0" />
+          <stop offset="96%"  stopColor="#A855F7" stopOpacity="0.55" />
+          <stop offset="99%"  stopColor="#C084FC" stopOpacity="0.85" />
+          <stop offset="100%" stopColor="#7C3AED" stopOpacity="0.2" />
         </radialGradient>
         <radialGradient id="lucy-aura" cx="50%" cy="50%" r="50%">
-          <stop offset="50%"  stopColor="#D946EF" stopOpacity="0.18" />
-          <stop offset="100%" stopColor="#D946EF" stopOpacity="0" />
+          <stop offset="55%"  stopColor="#9333EA" stopOpacity="0.10" />
+          <stop offset="100%" stopColor="#9333EA" stopOpacity="0" />
         </radialGradient>
-        <linearGradient id="lucy-l" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%"   stopColor="#FFFFFF" stopOpacity="0.18" />
-          <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.35" />
-        </linearGradient>
+        <radialGradient id="lucy-spec" cx="30%" cy="18%" r="28%">
+          <stop offset="0%"   stopColor="#FFFFFF" stopOpacity="0.22" />
+          <stop offset="70%"  stopColor="#FFFFFF" stopOpacity="0.04" />
+          <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+        </radialGradient>
       </defs>
 
       <circle cx="32" cy="32" r="32" fill="url(#lucy-aura)" />
       <circle cx="32" cy="32" r="26" fill="url(#lucy-core)" />
-      <path
-        d="M 24 18 L 24 42 L 40 42"
-        stroke="url(#lucy-l)"
-        strokeWidth="2.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        fill="none"
-        opacity="0.5"
-      />
+      <circle cx="32" cy="32" r="26" fill="url(#lucy-pupil)" />
       <circle cx="32" cy="32" r="26" fill="url(#lucy-rim)" />
-      <ellipse cx="22" cy="20" rx="11" ry="7" transform="rotate(-22 22 20)" fill="url(#lucy-spec)" />
-      <circle cx="44" cy="44" r="1.4" fill="#FFFFFF" opacity="0.45" />
+      <ellipse cx="22" cy="18" rx="9" ry="5" transform="rotate(-22 22 18)" fill="url(#lucy-spec)" />
+      <circle cx="44" cy="44" r="1" fill="#FFFFFF" opacity="0.18" />
     </svg>
   );
 }
