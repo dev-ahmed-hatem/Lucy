@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api';
+import { StepHeader } from '../components/StepHeader';
+import { ArrowRightIcon, AlertIcon } from '../icons';
 
 type GPU = { name: string; vendor: string; vram_gb: number | null; is_discrete: boolean };
 type Probe = {
@@ -20,44 +22,77 @@ export function WizardProbe() {
     api<Probe>('/wizard/probe').then(setData).catch((e) => setErr(String(e)));
   }, []);
 
-  if (err) return <Err msg={err} />;
-  if (!data) return <p className="text-slate-400">Detecting hardware…</p>;
+  if (err) return <BackendError msg={err} />;
+  if (!data) return <Loading label="Reading your hardware…" />;
+
+  const stats: { label: string; value: string; note?: string }[] = [
+    { label: 'Operating system', value: `${data.os_name} ${data.os_version}` },
+    { label: 'Processor',        value: data.cpu },
+    { label: 'Memory',           value: `${data.ram_gb} GB` },
+    {
+      label: 'Graphics',
+      value: data.primary_gpu ? data.primary_gpu.name : 'No discrete GPU',
+      note:  data.primary_gpu
+        ? `${data.primary_gpu.vendor}${data.primary_gpu.is_discrete ? ' · discrete' : ' · integrated'}${data.primary_gpu.vram_gb ? ` · ${data.primary_gpu.vram_gb} GB VRAM` : ''}`
+        : 'Lucy will run on the CPU — slower but works',
+    },
+  ];
 
   return (
-    <div className="max-w-2xl">
-      <h2 className="text-2xl font-semibold mb-2">Step 1 · Hardware</h2>
-      <p className="text-slate-400 mb-6">We'll use this to pick a model that runs well on your machine.</p>
+    <div>
+      <StepHeader
+        step="01"
+        title="Let's see what we're working with."
+        subtitle="Lucy reads your machine's specs so she can pick a model that runs well — fast, not laggy."
+      />
 
-      <dl className="grid grid-cols-[10rem_1fr] gap-y-2 text-sm">
-        <dt className="text-slate-500">OS</dt>
-        <dd>{data.os_name} {data.os_version}</dd>
-        <dt className="text-slate-500">CPU</dt>
-        <dd>{data.cpu}</dd>
-        <dt className="text-slate-500">RAM</dt>
-        <dd>{data.ram_gb} GB</dd>
-        <dt className="text-slate-500">Primary GPU</dt>
-        <dd>
-          {data.primary_gpu
-            ? `${data.primary_gpu.name} (${data.primary_gpu.vendor}, ${data.primary_gpu.is_discrete ? 'discrete' : 'integrated'}${data.primary_gpu.vram_gb ? `, ${data.primary_gpu.vram_gb} GB VRAM` : ''})`
-            : 'none detected — will use CPU inference'}
-        </dd>
-      </dl>
+      <div className="glass p-1.5 animate-slide-up">
+        <div className="rounded-xl bg-ink-900/40 divide-y divide-white/[0.05]">
+          {stats.map((s) => (
+            <div key={s.label} className="px-6 py-5 flex items-baseline justify-between gap-6">
+              <div className="text-zinc-500 text-sm">{s.label}</div>
+              <div className="text-right">
+                <div className="font-medium text-zinc-100">{s.value}</div>
+                {s.note && <div className="text-[12px] text-zinc-500 mt-0.5">{s.note}</div>}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
 
-      <div className="mt-8 flex justify-end">
-        <Link to="/wizard/deps" className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 rounded">
-          Next: check dependencies →
+      <div className="mt-10 flex justify-end animate-slide-up">
+        <Link to="/wizard/deps" className="btn-primary">
+          Check dependencies
+          <ArrowRightIcon size={16} />
         </Link>
       </div>
     </div>
   );
 }
 
-function Err({ msg }: { msg: string }) {
+export function Loading({ label }: { label: string }) {
   return (
-    <div className="text-red-400">
-      <p className="font-medium">Couldn't reach the backend.</p>
-      <pre className="mt-2 text-xs whitespace-pre-wrap">{msg}</pre>
-      <p className="mt-2 text-slate-500 text-sm">Is the Python sidecar running? Try: <code>npm run dev:backend</code></p>
+    <div className="flex items-center gap-3 text-zinc-400 animate-fade-in">
+      <span className="h-2 w-2 rounded-full bg-gradient-brand animate-pulse-soft" />
+      <span>{label}</span>
+    </div>
+  );
+}
+
+export function BackendError({ msg }: { msg: string }) {
+  return (
+    <div className="glass p-6 max-w-xl border-rose-500/20 bg-rose-500/[0.04] animate-fade-in">
+      <div className="flex items-start gap-3">
+        <AlertIcon size={20} className="text-rose-300 mt-0.5 shrink-0" />
+        <div>
+          <div className="font-medium text-rose-100">Can't reach Lucy's backend</div>
+          <p className="text-sm text-zinc-400 mt-1">
+            The Python sidecar isn't responding on <code className="font-mono text-zinc-300">localhost:8765</code>. Start it
+            with <code className="font-mono text-zinc-300">npm run dev:backend</code>.
+          </p>
+          <pre className="mt-3 text-[11px] text-zinc-500 whitespace-pre-wrap font-mono">{msg}</pre>
+        </div>
+      </div>
     </div>
   );
 }

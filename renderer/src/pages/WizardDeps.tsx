@@ -1,6 +1,15 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api';
+import { StepHeader } from '../components/StepHeader';
+import {
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  CheckIcon,
+  AlertIcon,
+  RefreshIcon,
+} from '../icons';
+import { Loading } from './WizardProbe';
 
 type Dep = {
   name: string;
@@ -15,50 +24,117 @@ type DepsResp = { deps: Dep[]; blockers: Dep[]; ready: boolean };
 
 export function WizardDeps() {
   const [data, setData] = useState<DepsResp | null>(null);
-  const refresh = () => api<DepsResp>('/wizard/deps').then(setData);
+  const [busy, setBusy] = useState(false);
+
+  const refresh = async () => {
+    setBusy(true);
+    try {
+      const r = await api<DepsResp>('/wizard/deps');
+      setData(r);
+    } finally {
+      setBusy(false);
+    }
+  };
 
   useEffect(() => { refresh(); }, []);
-  if (!data) return <p className="text-slate-400">Checking dependencies…</p>;
+  if (!data) return <Loading label="Looking for the tools Lucy needs…" />;
 
   return (
-    <div className="max-w-3xl">
-      <h2 className="text-2xl font-semibold mb-2">Step 2 · Dependencies</h2>
-      <p className="text-slate-400 mb-6">Required tools must be installed before the agent can run.</p>
+    <div>
+      <StepHeader
+        step="02"
+        title="What's already on the machine."
+        subtitle="Lucy needs a few helpers. Anything missing will be installed for you in later steps — no terminal required."
+      />
 
-      <ul className="space-y-3">
+      <ul className="space-y-3 animate-slide-up">
         {data.deps.map((d) => (
-          <li key={d.name} className="border border-slate-800 rounded p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <span className="font-medium">{d.name}</span>
-                <span className={'ml-3 text-xs px-2 py-0.5 rounded ' +
-                  (d.installed ? 'bg-emerald-900 text-emerald-300' : d.severity === 'required' ? 'bg-red-900 text-red-300' : 'bg-amber-900 text-amber-300')}>
-                  {d.installed ? `✓ ${d.version ?? 'installed'}` : `missing (${d.severity})`}
+          <li
+            key={d.name}
+            className="glass glass-hover p-5 flex items-start gap-4"
+          >
+            <Status installed={d.installed} severity={d.severity} />
+
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="font-medium text-zinc-100">{d.name}</span>
+                <span className="text-[11px] uppercase tracking-wider text-zinc-500">
+                  {d.severity}
                 </span>
+                {d.installed && d.version && (
+                  <span className="text-[11px] font-mono text-zinc-500 truncate">
+                    {d.version}
+                  </span>
+                )}
               </div>
-              {!d.installed && (
-                <a href={d.install_url} target="_blank" rel="noreferrer" className="text-sky-400 hover:text-sky-300 text-sm">
-                  Install →
-                </a>
+              <p className="text-sm text-zinc-400 mt-1">{d.purpose}</p>
+
+              {!d.installed && d.install_cmd && (
+                <pre className="mt-3 text-[11px] font-mono text-zinc-300 px-3 py-2 rounded-lg bg-black/40 border border-white/[0.06] overflow-x-auto">
+                  {d.install_cmd}
+                </pre>
               )}
             </div>
-            <p className="mt-1 text-sm text-slate-400">{d.purpose}</p>
-            {!d.installed && d.install_cmd && (
-              <pre className="mt-2 text-xs bg-slate-900 border border-slate-800 rounded p-2 overflow-x-auto">{d.install_cmd}</pre>
+
+            {!d.installed && (
+              <a
+                href={d.install_url}
+                target="_blank"
+                rel="noreferrer"
+                className="btn-ghost shrink-0 text-[12px]"
+              >
+                Install ↗
+              </a>
             )}
           </li>
         ))}
       </ul>
 
-      <div className="mt-8 flex justify-between items-center">
-        <button onClick={refresh} className="text-sm text-slate-400 hover:text-slate-100">↻ Re-check</button>
-        <Link
-          to="/wizard/recommend"
-          className={'px-4 py-2 rounded ' + (data.ready ? 'bg-emerald-600 hover:bg-emerald-500' : 'bg-slate-800 cursor-not-allowed pointer-events-none opacity-60')}
-        >
-          Next: recommend model →
+      <div className="mt-10 flex justify-between items-center animate-slide-up">
+        <Link to="/wizard/probe" className="btn-ghost">
+          <ArrowLeftIcon size={14} /> Back
         </Link>
+
+        <div className="flex items-center gap-3">
+          <button onClick={refresh} disabled={busy} className="btn-ghost">
+            <RefreshIcon size={14} />
+            {busy ? 'Checking…' : 'Re-check'}
+          </button>
+          <Link
+            to="/wizard/recommend"
+            className={'btn-primary ' + (!data.ready ? 'opacity-50 pointer-events-none' : '')}
+          >
+            Pick a model <ArrowRightIcon size={16} />
+          </Link>
+        </div>
       </div>
+
+      {!data.ready && (
+        <p className="mt-4 text-right text-[12px] text-amber-300/80">
+          Install the required tools to continue.
+        </p>
+      )}
     </div>
+  );
+}
+
+function Status({ installed, severity }: { installed: boolean; severity: Dep['severity'] }) {
+  if (installed) {
+    return (
+      <span className="shrink-0 h-9 w-9 rounded-xl bg-emerald-500/10 border border-emerald-400/20 text-emerald-300 flex items-center justify-center">
+        <CheckIcon size={16} />
+      </span>
+    );
+  }
+  const isRequired = severity === 'required';
+  return (
+    <span className={
+      'shrink-0 h-9 w-9 rounded-xl flex items-center justify-center border ' +
+      (isRequired
+        ? 'bg-rose-500/10 border-rose-400/20 text-rose-300'
+        : 'bg-amber-500/10 border-amber-400/20 text-amber-300')
+    }>
+      <AlertIcon size={16} />
+    </span>
   );
 }

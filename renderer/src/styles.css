@@ -1,3 +1,110 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  html, body, #root {
+    height: 100%;
+  }
+
+  body {
+    @apply bg-ink-950 text-zinc-100 antialiased font-sans;
+    font-feature-settings: 'cv11', 'ss01', 'ss03';
+    overflow: hidden;
+  }
+
+  /* Ambient gradient haze behind the entire app */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: -20% -20% auto auto;
+    width: 70vw;
+    height: 70vw;
+    background: radial-gradient(closest-side, rgba(139, 92, 246, 0.18), transparent 70%);
+    filter: blur(40px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    inset: auto auto -20% -20%;
+    width: 60vw;
+    height: 60vw;
+    background: radial-gradient(closest-side, rgba(236, 72, 153, 0.14), transparent 70%);
+    filter: blur(40px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Slim, brand-tinted scrollbars */
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.12); background-clip: padding-box; border: 2px solid transparent; }
+
+  ::selection { background: rgba(168, 85, 247, 0.35); color: white; }
+}
+
+@layer components {
+  /* Glass card — used across wizard pages */
+  .glass {
+    @apply rounded-2xl border border-white/[0.07] bg-glass backdrop-blur-xl;
+  }
+  .glass-hover {
+    @apply transition-colors hover:border-white/[0.12] hover:bg-white/[0.03];
+  }
+
+  /* Gradient text — for headings */
+  .gradient-text {
+    background: linear-gradient(135deg, #ffffff 0%, #d8b4fe 40%, #f9a8d4 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Primary gradient button */
+  .btn-primary {
+    @apply relative inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-medium text-white
+           bg-gradient-brand shadow-glow-sm transition-all duration-200
+           hover:shadow-glow hover:-translate-y-px
+           disabled:opacity-50 disabled:pointer-events-none;
+    background-size: 200% 200%;
+  }
+  .btn-primary:hover {
+    background-position: 100% 0;
+  }
+
+  /* Ghost button — secondary actions */
+  .btn-ghost {
+    @apply inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-zinc-400
+           border border-white/[0.06] bg-white/[0.02] transition-colors
+           hover:text-zinc-100 hover:border-white/[0.12] hover:bg-white/[0.04];
+  }
+
+  /* Step pip — sidebar nav */
+  .step-pip {
+    @apply flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-colors;
+  }
+  .step-pip-active {
+    @apply bg-white/[0.05] border border-white/[0.08] text-white;
+  }
+  .step-pip-idle {
+    @apply text-zinc-500 hover:text-zinc-200 border border-transparent;
+  }
+
+  /* Status dot */
+  .dot {
+    @apply inline-block h-1.5 w-1.5 rounded-full;
+  }
+}

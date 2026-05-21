@@ -1,39 +1,119 @@
-import { Link, Outlet, useLocation } from 'react-router-dom';
+import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import {
+  CpuIcon,
+  PackageIcon,
+  SparkleIcon,
+  ChatIcon,
+  LucyMark,
+} from './icons';
 
-const NAV = [
-  { to: '/wizard/probe',     label: '1. Hardware' },
-  { to: '/wizard/deps',      label: '2. Dependencies' },
-  { to: '/wizard/recommend', label: '3. Model' },
-  { to: '/chat',             label: 'Chat' },
+type NavItem = {
+  to: string;
+  label: string;
+  step?: string;
+  Icon: React.ComponentType<{ size?: number }>;
+};
+
+const WIZARD: NavItem[] = [
+  { to: '/wizard/probe',     label: 'Hardware',     step: '01', Icon: CpuIcon },
+  { to: '/wizard/deps',      label: 'Dependencies', step: '02', Icon: PackageIcon },
+  { to: '/wizard/recommend', label: 'Model',        step: '03', Icon: SparkleIcon },
+];
+
+const TOOLS: NavItem[] = [
+  { to: '/chat', label: 'Chat', Icon: ChatIcon },
 ];
 
 export function App() {
   const loc = useLocation();
+
   return (
-    <div className="min-h-screen flex">
-      <aside className="w-60 border-r border-slate-800 p-4">
-        <h1 className="text-lg font-semibold mb-6">Lucy</h1>
-        <nav className="flex flex-col gap-1">
-          {NAV.map((n) => {
+    <div className="relative z-10 h-screen flex">
+      {/* ── Sidebar ───────────────────────────────────────── */}
+      <aside className="w-72 shrink-0 border-r border-white/[0.06] bg-ink-900/40 backdrop-blur-xl flex flex-col">
+        {/* Brand */}
+        <div className="px-6 pt-7 pb-5 flex items-center gap-3">
+          <div className="relative">
+            <LucyMark size={32} />
+            <span className="absolute -bottom-0.5 -right-0.5 dot bg-emerald-400 ring-2 ring-ink-900 animate-pulse-soft" />
+          </div>
+          <div>
+            <div className="text-[15px] font-semibold tracking-tight gradient-text">Lucy</div>
+            <div className="text-[11px] uppercase tracking-[0.18em] text-zinc-500">Coding agent</div>
+          </div>
+        </div>
+
+        {/* Setup section */}
+        <SidebarSection label="Setup">
+          {WIZARD.map((n) => {
             const active = loc.pathname.startsWith(n.to);
             return (
-              <Link
+              <NavLink
                 key={n.to}
                 to={n.to}
-                className={
-                  'px-3 py-2 rounded text-sm ' +
-                  (active ? 'bg-slate-800 text-white' : 'text-slate-400 hover:text-slate-100 hover:bg-slate-900')
-                }
+                className={`step-pip ${active ? 'step-pip-active' : 'step-pip-idle'}`}
               >
-                {n.label}
-              </Link>
+                <span
+                  className={
+                    'shrink-0 h-7 w-7 rounded-lg flex items-center justify-center text-[11px] font-mono ' +
+                    (active
+                      ? 'bg-gradient-brand text-white shadow-glow-sm'
+                      : 'bg-white/[0.03] border border-white/[0.06] text-zinc-500')
+                  }
+                >
+                  {n.step}
+                </span>
+                <span className="flex-1">{n.label}</span>
+                <n.Icon size={14} />
+              </NavLink>
             );
           })}
-        </nav>
+        </SidebarSection>
+
+        {/* Tools section */}
+        <SidebarSection label="Workspace">
+          {TOOLS.map((n) => {
+            const active = loc.pathname.startsWith(n.to);
+            return (
+              <NavLink
+                key={n.to}
+                to={n.to}
+                className={`step-pip ${active ? 'step-pip-active' : 'step-pip-idle'}`}
+              >
+                <n.Icon size={16} />
+                <span className="flex-1">{n.label}</span>
+              </NavLink>
+            );
+          })}
+        </SidebarSection>
+
+        {/* Footer status */}
+        <div className="mt-auto px-6 py-5 border-t border-white/[0.06]">
+          <div className="flex items-center gap-2 text-[11px] text-zinc-500">
+            <span className="dot bg-emerald-400" />
+            <span className="font-mono">localhost:8765</span>
+          </div>
+          <div className="mt-1 text-[10px] text-zinc-600">
+            Lucy v0.0.1 · local-first
+          </div>
+        </div>
       </aside>
-      <main className="flex-1 p-8 overflow-auto">
-        <Outlet />
+
+      {/* ── Main pane ─────────────────────────────────────── */}
+      <main className="flex-1 overflow-auto">
+        <div className="min-h-full px-10 py-10 mx-auto max-w-4xl animate-fade-in">
+          <Outlet />
+        </div>
       </main>
+    </div>
+  );
+}
+
+function SidebarSection({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="px-3 pt-4">
+      <div className="px-3 mb-2 text-[10px] uppercase tracking-[0.2em] text-zinc-600">{label}</div>
+      <div className="flex flex-col gap-0.5">{children}</div>
     </div>
   );
 }
