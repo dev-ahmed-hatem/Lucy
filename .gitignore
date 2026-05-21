@@ -61,6 +61,7 @@ Thumbs.db
 config.local.toml
 *.key
 *.pem
+.claude/
 
 # OpenHands fork (added later as a submodule or vendored dir — exclude from main repo until linked)
 vendor/openhands/
